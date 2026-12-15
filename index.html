@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="English Mini-Games: 6 giochi didattici gratuiti per allenare vocabolario, pronuncia, ortografia e grammatica inglese attraverso 9 categorie tematiche.">
+    <meta name="description" content="LingoMiniGames: 6 giochi didattici gratuiti per allenare vocabolario, pronuncia, ortografia e grammatica inglese attraverso 9 categorie tematiche.">
     <base target="_self">
-    <title>English Mini-Games | Impara l'Inglese Giocando</title>
+    <title>LingoMiniGames | Impara l'Inglese Giocando</title>
     <!-- =====================================================================
          FUTURO CODICE PUBBLICITARIO (es. Google AdSense Script Globale)
          Incolla qui lo script <script async src="..."> quando il sito sarà approvato
     ====================================================================== -->
     <style>
-        /* Reset e Variabili di Design (100% autonomo, zero dipendenze esterne) */
+        /* Reset e Variabili Immagine Coordinata LingoMiniGames */
         *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
@@ -19,18 +19,20 @@
         }
 
         :root {
-            --bg-page: #f8fafc;
+            --bg-page: #f8f9fc;
             --bg-card: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #475569;
-            --border-subtle: #e2e8f0;
-            --primary: #4f46e5;
-            --primary-dark: #3730a3;
-            --emerald: #059669;
-            --sky: #0284c7;
-            --amber: #d97706;
-            --rose: #e11d48;
-            --teal: #0d9488;
+            --text-main: #1d174c;
+            --text-muted: #4b5563;
+            --border-subtle: #e5e7eb;
+            
+            /* Colori estratti dall'immagine coordinata */
+            --brand-purple: #4b39ef;
+            --brand-purple-dark: #3726c9;
+            --brand-purple-light: #efedff;
+            --brand-orange: #ffa71a;
+            --brand-orange-dark: #e08b00;
+            --brand-navy: #1d174c;
+            --brand-coral: #f45d7e;
         }
 
         html {
@@ -45,6 +47,7 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
         }
 
         a {
@@ -57,15 +60,15 @@
             position: sticky;
             top: 0;
             z-index: 40;
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border-subtle);
+            border-bottom: 2px solid var(--brand-purple-light);
         }
 
         .nav-container {
             max-width: 74rem;
             margin: 0 auto;
-            padding: 0.85rem 1.25rem;
+            padding: 0.65rem 1.25rem;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -74,60 +77,59 @@
         }
 
         .brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 0.65rem;
-            font-weight: 800;
-            font-size: 1.25rem;
-            color: #1e1b4b;
+            max-width: 100%;
         }
 
-        .brand-logo {
-            width: 2.4rem;
-            height: 2.4rem;
-            border-radius: 0.75rem;
-            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+        .brand-marchio {
+            height: 4rem;
+            width: auto;
+            max-width: 5rem;
+            display: block;
+            object-fit: contain;
         }
 
-        .brand span {
-            color: var(--primary);
+        .brand-logotipo {
+            height: 3.5rem;
+            width: auto;
+            max-width: 13rem;
+            display: block;
+            object-fit: contain;
         }
 
         .nav-actions {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.5rem;
         }
 
         .nav-link {
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-weight: 700;
-            color: var(--text-muted);
-            padding: 0.45rem 0.75rem;
-            border-radius: 0.65rem;
+            color: var(--text-main);
+            padding: 0.5rem 0.85rem;
+            border-radius: 0.75rem;
             transition: background-color 0.15s, color 0.15s;
+            white-space: nowrap;
         }
 
         .nav-link:hover {
-            background: #eef2ff;
-            color: var(--primary);
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
         }
 
         /* Hero Section */
         .hero {
-            background: radial-gradient(circle at top right, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+            background: radial-gradient(circle at top right, #4b39ef 0%, #2b217a 48%, #1d174c 100%);
             color: #ffffff;
             padding: 2.75rem 1.25rem 3.25rem;
             text-align: center;
             position: relative;
             overflow: hidden;
+            border-bottom: 4px solid var(--brand-orange);
         }
 
         .hero-inner {
@@ -141,14 +143,15 @@
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(165, 180, 252, 0.4);
-            color: #e0e7ff;
+            background: rgba(255, 167, 26, 0.16);
+            border: 1px solid rgba(255, 167, 26, 0.55);
+            color: #ffd584;
             font-size: 0.8rem;
-            font-weight: 700;
-            padding: 0.35rem 0.95rem;
+            font-weight: 800;
+            padding: 0.35rem 1rem;
             border-radius: 999px;
             margin-bottom: 1rem;
+            letter-spacing: 0.03em;
         }
 
         .hero h1 {
@@ -160,12 +163,12 @@
         }
 
         .hero h1 span {
-            color: #fde68a;
+            color: var(--brand-orange);
         }
 
         .hero p {
             font-size: clamp(1rem, 2vw, 1.15rem);
-            color: #cbd5e1;
+            color: #e2e0ff;
             max-width: 42rem;
             margin: 0 auto 1.5rem;
         }
@@ -181,13 +184,19 @@
         }
 
         .theme-tag {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            color: #f8fafc;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
             font-size: 0.78rem;
             font-weight: 600;
-            padding: 0.3rem 0.7rem;
+            padding: 0.32rem 0.75rem;
             border-radius: 999px;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .theme-tag:hover {
+            border-color: var(--brand-orange);
+            background: rgba(255, 167, 26, 0.2);
         }
 
         /* Contenitore Principale */
@@ -205,8 +214,8 @@
             max-width: 970px;
             min-height: 96px;
             margin: 0 auto 2rem;
-            background: #f1f5f9;
-            border: 2px dashed #cbd5e1;
+            background: #f1f0fa;
+            border: 2px dashed #c7c2f8;
             border-radius: 1rem;
             display: flex;
             flex-direction: column;
@@ -215,7 +224,7 @@
             gap: 0.25rem;
             padding: 0.75rem 1rem;
             text-align: center;
-            color: #64748b;
+            color: #6b7280;
             transition: all 0.2s ease;
         }
 
@@ -229,7 +238,7 @@
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            color: #94a3b8;
+            color: #8b85c1;
         }
 
         .ad-slot-info {
@@ -250,7 +259,7 @@
         .section-title {
             font-size: 1.5rem;
             font-weight: 800;
-            color: #1e1b4b;
+            color: var(--brand-navy);
         }
 
         .section-subtitle {
@@ -286,7 +295,7 @@
             flex-direction: column;
             justify-content: space-between;
             gap: 1.15rem;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 10px 25px -5px rgba(29, 23, 76, 0.06);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
             position: relative;
             overflow: hidden;
@@ -294,8 +303,8 @@
 
         .game-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 20px 35px -10px rgba(79, 70, 229, 0.16);
-            border-color: #a5b4fc;
+            box-shadow: 0 20px 35px -10px rgba(75, 57, 239, 0.18);
+            border-color: var(--brand-purple);
         }
 
         .card-top {
@@ -314,30 +323,30 @@
             justify-content: center;
             font-size: 1.9rem;
             flex-shrink: 0;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 6px 14px rgba(29, 23, 76, 0.12);
         }
 
-        .icon-indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); }
-        .icon-sky    { background: linear-gradient(135deg, #0284c7, #38bdf8); }
-        .icon-amber  { background: linear-gradient(135deg, #d97706, #f59e0b); }
-        .icon-rose   { background: linear-gradient(135deg, #e11d48, #fb7185); }
-        .icon-violet { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .icon-purple { background: linear-gradient(135deg, #4b39ef, #7263f7); }
+        .icon-orange { background: linear-gradient(135deg, #f59300, #ffa71a); }
+        .icon-coral  { background: linear-gradient(135deg, #e13b60, #f45d7e); }
+        .icon-navy   { background: linear-gradient(135deg, #1d174c, #3b318c); }
+        .icon-violet { background: linear-gradient(135deg, #6d28d9, #9333ea); }
         .icon-teal   { background: linear-gradient(135deg, #0d9488, #2dd4bf); }
 
         .skill-badge {
             font-size: 0.72rem;
             font-weight: 800;
-            padding: 0.28rem 0.65rem;
+            padding: 0.3rem 0.7rem;
             border-radius: 999px;
-            background: #f1f5f9;
-            color: #334155;
-            border: 1px solid #e2e8f0;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 1px solid #d9d4ff;
         }
 
         .game-title {
             font-size: 1.25rem;
             font-weight: 800;
-            color: #0f172a;
+            color: var(--brand-navy);
             margin-top: 0.85rem;
             margin-bottom: 0.35rem;
         }
@@ -353,7 +362,7 @@
             align-items: center;
             justify-content: flex-end;
             padding-top: 0.85rem;
-            border-top: 1px solid #f1f5f9;
+            border-top: 1px solid #f3f4f6;
         }
 
         .play-cta {
@@ -362,23 +371,23 @@
             gap: 0.35rem;
             font-size: 0.88rem;
             font-weight: 800;
-            color: var(--primary);
-            transition: gap 0.15s;
+            color: var(--brand-purple);
+            transition: gap 0.15s, color 0.15s;
         }
 
         .game-card:hover .play-cta {
             gap: 0.6rem;
-            color: var(--primary-dark);
+            color: var(--brand-orange-dark);
         }
 
         /* Sezione Didattica & SEO */
         .info-section {
             margin-top: 3rem;
             background: #ffffff;
-            border: 1px solid var(--border-subtle);
+            border: 2px solid var(--brand-purple-light);
             border-radius: 1.5rem;
             padding: 2rem 1.5rem;
-            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 8px 20px -6px rgba(29, 23, 76, 0.05);
         }
 
         .info-grid {
@@ -395,8 +404,8 @@
         }
 
         .info-item {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #faf9ff;
+            border: 1px solid #e5e2ff;
             border-radius: 1rem;
             padding: 1.25rem;
         }
@@ -409,7 +418,7 @@
         .info-item h3 {
             font-size: 1.05rem;
             font-weight: 800;
-            color: #1e1b4b;
+            color: var(--brand-navy);
             margin-bottom: 0.35rem;
         }
 
@@ -420,11 +429,11 @@
 
         /* Footer */
         footer {
-            background: #0f172a;
-            color: #94a3b8;
+            background: var(--brand-navy);
+            color: #c7c3e6;
             padding: 2rem 1.25rem;
             margin-top: auto;
-            border-top: 1px solid #1e293b;
+            border-top: 4px solid var(--brand-purple);
         }
 
         .footer-inner {
@@ -448,7 +457,7 @@
         .footer-links button {
             background: none;
             border: none;
-            color: #cbd5e1;
+            color: #ffffff;
             font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
@@ -457,7 +466,7 @@
 
         .footer-links a:hover,
         .footer-links button:hover {
-            color: #ffffff;
+            color: var(--brand-orange);
             text-decoration: underline;
         }
 
@@ -465,7 +474,7 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.72);
+            background: rgba(29, 23, 76, 0.75);
             backdrop-filter: blur(4px);
             z-index: 60;
             display: none;
@@ -487,19 +496,19 @@
             overflow-y: auto;
             padding: 1.75rem;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
-            border: 2px solid #cbd5e1;
+            border: 2px solid var(--brand-purple-light);
         }
 
         .modal-box h2 {
             font-size: 1.35rem;
             font-weight: 800;
-            color: #1e1b4b;
+            color: var(--brand-navy);
             margin-bottom: 0.75rem;
         }
 
         .modal-box p {
             font-size: 0.9rem;
-            color: #334155;
+            color: #374151;
             margin-bottom: 0.75rem;
         }
 
@@ -509,11 +518,16 @@
             padding: 0.75rem;
             border-radius: 0.75rem;
             border: none;
-            background: var(--primary);
+            background: var(--brand-purple);
             color: #ffffff;
             font-weight: 800;
             cursor: pointer;
             font-family: inherit;
+            transition: background-color 0.15s;
+        }
+
+        .modal-close:hover {
+            background: var(--brand-purple-dark);
         }
     </style>
 </head>
@@ -522,9 +536,9 @@
     <!-- Barra di Navigazione -->
     <header class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="brand">
-                <div class="brand-logo" aria-hidden="true">🎓</div>
-                <div>English <span>Mini-Games</span></div>
+            <a href="index.html" class="brand" aria-label="LingoMiniGames Home">
+                <img src="marchio.svg" alt="Mascotte LingoMiniGames" class="brand-marchio">
+                <img src="logotipo.svg" alt="LingoMiniGames" class="brand-logotipo">
             </a>
 
             <nav class="nav-actions" aria-label="Menu principale">
@@ -579,7 +593,7 @@
                 <a href="games/memory.html" class="game-card">
                     <div>
                         <div class="card-top">
-                            <div class="game-icon-box icon-indigo" aria-hidden="true">🃏</div>
+                            <div class="game-icon-box icon-purple" aria-hidden="true">🃏</div>
                             <span class="skill-badge">Memoria &amp; Vocabolario</span>
                         </div>
                         <h3 class="game-title">English Memory</h3>
@@ -596,7 +610,7 @@
                 <a href="games/listen-catch.html" class="game-card">
                     <div>
                         <div class="card-top">
-                            <div class="game-icon-box icon-sky" aria-hidden="true">🎧</div>
+                            <div class="game-icon-box icon-orange" aria-hidden="true">🎧</div>
                             <span class="skill-badge">Ascolto &amp; Riflessi</span>
                         </div>
                         <h3 class="game-title">Listen &amp; Catch</h3>
@@ -613,7 +627,7 @@
                 <a href="games/spelling.html" class="game-card">
                     <div>
                         <div class="card-top">
-                            <div class="game-icon-box icon-amber" aria-hidden="true">🔤</div>
+                            <div class="game-icon-box icon-navy" aria-hidden="true">🔤</div>
                             <span class="skill-badge">Ortografia (Spelling)</span>
                         </div>
                         <h3 class="game-title">Spelling Scramble</h3>
@@ -630,7 +644,7 @@
                 <a href="games/true-false.html" class="game-card">
                     <div>
                         <div class="card-top">
-                            <div class="game-icon-box icon-rose" aria-hidden="true">⚡</div>
+                            <div class="game-icon-box icon-coral" aria-hidden="true">⚡</div>
                             <span class="skill-badge">Velocità &amp; Lettura</span>
                         </div>
                         <h3 class="game-title">True or False Blitz</h3>
@@ -681,7 +695,7 @@
 
         <!-- Sezione Didattica & SEO -->
         <section id="metodo" class="info-section" aria-labelledby="metodo-heading">
-            <h2 id="metodo-heading" class="section-title">Come funziona il metodo English Mini-Games</h2>
+            <h2 id="metodo-heading" class="section-title">Come funziona il metodo LingoMiniGames</h2>
             <p class="section-subtitle" style="margin-top: 0.25rem;">
                 Una piattaforma progettata per studenti, ragazzi e autodidatti che vogliono esercitarsi in brevi sessioni quotidiane.
             </p>
@@ -722,7 +736,7 @@
     <!-- Footer -->
     <footer>
         <div class="footer-inner">
-            <div>© 2026 English Mini-Games • Portale Didattico Gratuito</div>
+            <div>© 2026 LingoMiniGames • Portale Didattico Gratuito</div>
             <div class="footer-links">
                 <a href="#giochi">Giochi</a>
                 <a href="#metodo">Metodo</a>
