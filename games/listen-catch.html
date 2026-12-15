@@ -1,778 +1,28 @@
 <!DOCTYPE html>
-<html lang="it"><head><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="it">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Listen &amp; Catch - Gioco di Ascolto Inglese con Categorie (Standalone)</title>
+    <title>Listen &amp; Catch | LingoMiniGames</title>
+    <link rel="icon" href="../ico.svg" type="image/svg+xml">
     <style>
-        /* Reset e Stili Base (100% autonomi, zero dipendenze esterne) */
+        /* Reset e Variabili Immagine Coordinata LingoMiniGames */
         *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        :root {
+            --brand-purple: #4b39ef;
+            --brand-purple-dark: #3524c7;
+            --brand-purple-light: #ebe8ff;
+            --brand-orange: #ffa71a;
+            --brand-orange-dark: #d98200;
+            --brand-navy: #1d174c;
+            --brand-coral: #f45d7e;
+            --brand-cyan: #0ea5e9;
+            --brand-mint: #10b981;
         }
 
         html, body {
@@ -785,8 +35,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: radial-gradient(circle at top, #0284c7 0%, #1e1b4b 60%, #0f172a 100%);
-            color: #1e293b;
+            background: linear-gradient(145deg, #4b39ef 0%, #2f229e 52%, #1d174c 100%);
+            color: var(--brand-navy);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -799,74 +49,83 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             body { padding: 0.6rem 1rem; }
         }
 
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
         .hidden { display: none !important; }
 
-        /* Intestazione */
+        /* Intestazione con Marchio, Logotipo e Controlli */
         #game-header {
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 72rem;
+            max-width: 74rem;
             flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.96);
+            background: rgba(255, 255, 255, 0.97);
             backdrop-filter: blur(8px);
-            border-radius: 1rem;
-            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(125, 211, 252, 0.85);
-            padding: 0.45rem 0.75rem;
-            margin-bottom: 0.4rem;
+            border-radius: 1.15rem;
+            box-shadow: 0 6px 0 rgba(29, 23, 76, 0.35);
+            border: 2.5px solid var(--brand-purple-light);
+            padding: 0.45rem 0.85rem;
+            margin-bottom: 0.45rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            gap: 0.4rem;
+            gap: 0.45rem;
         }
 
         @media (min-width: 1024px) {
             #game-header {
                 flex-direction: row;
-                padding: 0.55rem 1rem;
+                padding: 0.45rem 1rem;
             }
         }
 
-        .header-brand {
+        .header-left {
             display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .brand {
+            display: inline-flex;
             align-items: center;
             gap: 0.65rem;
-            text-align: center;
         }
 
-        @media (min-width: 640px) {
-            .header-brand { text-align: left; }
+        .brand-marchio {
+            height: 4rem;
+            width: auto;
+            max-width: 5rem;
+            display: block;
+            object-fit: contain;
         }
 
-        .brand-icon {
-            width: 2.6rem;
-            height: 2.6rem;
-            border-radius: 0.75rem;
-            background: linear-gradient(135deg, #0ea5e9, #4f46e5);
-            display: flex;
+        .brand-logotipo {
+            height: 3.5rem;
+            width: auto;
+            max-width: 20rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .game-pill {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-            border: 1px solid #7dd3fc;
-            flex-shrink: 0;
-        }
-
-        .brand-title {
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: #0c4a6e;
-            line-height: 1.2;
-        }
-
-        .brand-title span { color: #0284c7; }
-
-        .header-subtitle {
-            font-size: 0.75rem;
-            color: #475569;
-            font-weight: 500;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #d4ceff;
+            font-size: 0.82rem;
+            font-weight: 900;
+            padding: 0.32rem 0.75rem;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
         }
 
         /* Controlli e Statistiche */
@@ -882,64 +141,76 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 0.78rem;
-            padding: 0.45rem 0.7rem;
-            border-radius: 0.75rem;
-            border: 1px solid transparent;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.8rem;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 0 rgba(29, 23, 76, 0.16);
             cursor: pointer;
-            transition: transform 0.15s, background-color 0.15s;
+            transition: transform 0.14s, background-color 0.14s, box-shadow 0.14s;
             font-family: inherit;
         }
 
-        .btn:active { transform: scale(0.95); }
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(29, 23, 76, 0.16);
+        }
 
-        .btn-indigo { background: #e0e7ff; color: #1e1b4b; border-color: #a5b4fc; }
-        .btn-indigo:hover { background: #c7d2fe; }
+        .btn-home {
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border-color: #c8c1ff;
+        }
+        .btn-home:hover { background: #dcd6ff; }
 
-        .btn-emerald { background: #d1fae5; color: #022c22; border-color: #6ee7b7; }
-        .btn-emerald:hover { background: #a7f3d0; }
+        .btn-amber {
+            background: #fff3db;
+            color: #9a5800;
+            border-color: var(--brand-orange);
+        }
+        .btn-amber:hover { background: #ffe5b3; }
 
-        .btn-sky { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
-        .btn-sky:hover { background: #bae6fd; }
-
-        .btn-amber { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
-        .btn-amber:hover { background: #fde68a; }
+        .btn-mint {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #34d399;
+        }
+        .btn-mint:hover { background: #a7f3d0; }
 
         .btn-primary {
-            background: #0284c7;
-            color: #ffffff;
+            background: var(--brand-orange);
+            color: var(--brand-navy);
+            border-color: #e08b00;
             padding: 0.48rem 0.85rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
         }
-        .btn-primary:hover { background: #0369a1; }
+        .btn-primary:hover { background: #ffb53d; }
 
         .stat-box {
             display: flex;
             align-items: center;
             gap: 0.3rem;
-            background: rgba(240, 249, 255, 0.95);
+            background: #f6f5ff;
             padding: 0.4rem 0.65rem;
-            border-radius: 0.75rem;
-            border: 1px solid #bae6fd;
+            border-radius: 0.8rem;
+            border: 2px solid #e0dcff;
         }
 
         .stat-label {
             font-size: 0.68rem;
-            font-weight: 700;
+            font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            color: #0369a1;
+            color: var(--brand-purple);
         }
 
         .stat-value {
             font-size: 0.9rem;
-            font-weight: 800;
-            color: #0f172a;
+            font-weight: 900;
+            color: var(--brand-navy);
             font-variant-numeric: tabular-nums;
         }
-        .stat-value.green { color: #047857; }
+        .stat-value.green { color: #059669; }
         .stat-value.amber { color: #d97706; }
 
         /* Pannello Audio / Prompt Centrale */
@@ -947,18 +218,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 72rem;
+            max-width: 74rem;
             flex-shrink: 0;
-            background: rgba(15, 23, 42, 0.82);
+            background: rgba(29, 23, 76, 0.88);
             backdrop-filter: blur(8px);
-            border: 2px solid #38bdf8;
-            border-radius: 1rem;
-            padding: 0.55rem 0.9rem;
-            margin-bottom: 0.45rem;
+            border: 2.5px solid var(--brand-orange);
+            border-radius: 1.1rem;
+            padding: 0.55rem 0.95rem;
+            margin-bottom: 0.5rem;
             display: flex;
             flex-direction: column;
             gap: 0.45rem;
-            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 8px 20px -4px rgba(10, 6, 35, 0.5);
         }
 
         .prompt-top-row {
@@ -966,83 +237,89 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 0.5rem;
+            gap: 0.55rem;
         }
 
         .prompt-actions {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.55rem;
         }
 
         .btn-listen-big {
-            background: linear-gradient(135deg, #0ea5e9, #2563eb);
-            color: #ffffff;
-            border: 2px solid #bae6fd;
-            font-size: 0.92rem;
-            font-weight: 800;
-            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #ffa71a, #ff8800);
+            color: var(--brand-navy);
+            border: 2px solid #ffe0a3;
+            font-size: 0.95rem;
+            font-weight: 900;
+            padding: 0.5rem 1.05rem;
             border-radius: 0.85rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
-            transition: transform 0.15s, filter 0.15s;
+            box-shadow: 0 4px 0 #b86200;
+            transition: transform 0.14s, filter 0.14s;
             font-family: inherit;
         }
-        .btn-listen-big:hover { filter: brightness(1.1); }
-        .btn-listen-big:active { transform: scale(0.95); }
+        .btn-listen-big:hover { filter: brightness(1.06); }
+        .btn-listen-big:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b86200;
+        }
 
         @keyframes pulseWave {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.15); }
+            50% { transform: scale(1.08); }
         }
         .btn-listen-big.speaking {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            border-color: #fef3c7;
+            background: linear-gradient(135deg, #f45d7e, #e11d48);
+            color: #ffffff;
+            border-color: #fecdd3;
+            box-shadow: 0 4px 0 #9f1239;
             animation: pulseWave 0.6s infinite;
         }
 
         .btn-hint {
-            background: rgba(255, 255, 255, 0.12);
-            color: #e0f2fe;
-            border: 1px solid rgba(125, 211, 252, 0.5);
-            font-size: 0.78rem;
-            font-weight: 700;
-            padding: 0.48rem 0.75rem;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 0.48rem 0.8rem;
             border-radius: 0.85rem;
             cursor: pointer;
             font-family: inherit;
+            transition: background-color 0.15s;
         }
-        .btn-hint:hover { background: rgba(255, 255, 255, 0.22); }
+        .btn-hint:hover { background: rgba(255, 255, 255, 0.24); }
 
         #word-reveal-box {
             flex: 1;
             min-width: 180px;
             text-align: center;
             font-size: 1rem;
-            font-weight: 800;
-            color: #fde68a;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px dashed rgba(253, 230, 138, 0.5);
-            border-radius: 0.75rem;
-            padding: 0.35rem 0.75rem;
+            font-weight: 900;
+            color: #ffd584;
+            background: rgba(75, 57, 239, 0.35);
+            border: 2px dashed var(--brand-orange);
+            border-radius: 0.85rem;
+            padding: 0.35rem 0.8rem;
             letter-spacing: 0.03em;
         }
 
         #word-reveal-box.masked {
-            color: #94a3b8;
-            font-weight: 600;
-            font-size: 0.85rem;
-            border-color: rgba(148, 163, 184, 0.4);
+            color: #d6d2ff;
+            font-weight: 700;
+            font-size: 0.86rem;
+            border-color: rgba(214, 210, 255, 0.45);
         }
 
         /* Barra del tempo del round */
         .timer-track {
             width: 100%;
-            height: 0.45rem;
-            background: rgba(255, 255, 255, 0.15);
+            height: 0.5rem;
+            background: rgba(255, 255, 255, 0.16);
             border-radius: 999px;
             overflow: hidden;
         }
@@ -1054,15 +331,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             border-radius: 999px;
             transition: width 0.1s linear, background-color 0.2s;
         }
-        #round-timer-bar.warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-        #round-timer-bar.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
+        #round-timer-bar.warning { background: linear-gradient(90deg, #ffa71a, #fbbf24); }
+        #round-timer-bar.danger { background: linear-gradient(90deg, #f45d7e, #e11d48); }
 
         /* Griglia delle 6 Opzioni da Acchiappare */
         #game-main {
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 72rem;
+            max-width: 74rem;
             flex: 1;
             min-height: 0;
             min-width: 0;
@@ -1076,71 +353,67 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             grid-template-rows: repeat(3, minmax(0, 1fr));
-            gap: 0.55rem;
+            gap: 0.6rem;
             width: 100%;
             height: 100%;
+            padding-bottom: 0.35rem;
         }
 
         @media (min-width: 640px) {
             #options-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 grid-template-rows: repeat(2, minmax(0, 1fr));
-                gap: 0.85rem;
+                gap: 0.9rem;
             }
         }
 
         .option-card {
-            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-            border: 3px solid #7dd3fc;
-            border-radius: 1.15rem;
+            background: #ffffff;
+            border: 3px solid #d4ceff;
+            border-radius: 1.35rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 0.35rem;
-            padding: 0.5rem;
+            gap: 0.4rem;
+            padding: 0.55rem;
             cursor: pointer;
-            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.35);
-            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s, box-shadow 0.16s;
+            box-shadow: 0 7px 0 #c7bfff;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s, box-shadow 0.15s;
             user-select: none;
             position: relative;
             overflow: hidden;
         }
 
         .option-card:hover:not(.disabled) {
-            transform: translateY(-3px) scale(1.02);
-            border-color: #38bdf8;
-            box-shadow: 0 15px 25px -5px rgba(56, 189, 248, 0.45);
+            transform: translateY(-4px);
+            border-color: var(--brand-orange);
+            box-shadow: 0 10px 0 var(--brand-orange);
         }
 
         .option-card:active:not(.disabled) {
-            transform: scale(0.96);
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 var(--brand-orange);
         }
 
         .option-emoji {
             font-size: clamp(2.6rem, 11vh, 5.2rem);
             line-height: 1;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+            filter: drop-shadow(0 4px 6px rgba(29, 23, 76, 0.14));
             display: inline-flex;
             align-items: center;
             justify-content: center;
         }
 
-        .option-emoji svg {
-            width: 1.05em;
-            height: 1.05em;
-            display: block;
-        }
-
         .option-word-badge {
             display: none;
-            font-size: clamp(0.8rem, 2vh, 1.1rem);
-            font-weight: 800;
-            color: #0f172a;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 0.2rem 0.75rem;
+            font-size: clamp(0.82rem, 2vh, 1.08rem);
+            font-weight: 900;
+            color: var(--brand-navy);
+            background: var(--brand-purple-light);
+            padding: 0.22rem 0.8rem;
             border-radius: 999px;
-            border: 1px solid #cbd5e1;
+            border: 2px solid #c7bfff;
         }
 
         .option-card.revealed .option-word-badge {
@@ -1150,8 +423,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         .option-card.correct {
             background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%);
             border-color: #10b981;
-            box-shadow: 0 0 28px rgba(16, 185, 129, 0.75);
-            transform: scale(1.03);
+            box-shadow: 0 7px 0 #059669;
+            transform: scale(1.02);
         }
 
         @keyframes wrongShake {
@@ -1163,8 +436,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
 
         .option-card.wrong {
-            background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%);
-            border-color: #f43f5e;
+            background: linear-gradient(180deg, #ffe4ea 0%, #fecdd3 100%);
+            border-color: var(--brand-coral);
+            box-shadow: 0 7px 0 #be123c;
             animation: wrongShake 0.4s ease-in-out;
         }
 
@@ -1179,16 +453,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             padding: 0.6rem 1.25rem;
             border-radius: 1rem;
             font-size: 0.85rem;
-            font-weight: 700;
+            font-weight: 800;
             text-align: center;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
             pointer-events: none;
-            border: 2px solid #fcd34d;
+            border: 2px solid var(--brand-orange);
             background: rgba(255, 251, 235, 0.96);
-            color: #451a03;
+            color: var(--brand-navy);
         }
-        #audio-status-banner.success { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
-        #audio-status-banner.error { background: #fff1f2; border-color: #fda4af; color: #881337; }
+        #audio-status-banner.success { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+        #audio-status-banner.error { background: #fff1f2; border-color: var(--brand-coral); color: #881337; }
 
         /* Pop-up Risposta Esatta / Tempo Scaduto */
         #feedback-popup {
@@ -1206,19 +480,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
 
         #feedback-popup-card {
-            background: linear-gradient(135deg, #059669, #047857, #064e3b);
+            background: linear-gradient(135deg, #059669, #047857);
             color: white;
             padding: 1.5rem 2.25rem;
-            border-radius: 1.5rem;
+            border-radius: 1.6rem;
             box-shadow: 0 25px 60px -10px rgba(0,0,0,0.65);
-            border: 4px solid #fcd34d;
+            border: 4px solid var(--brand-orange);
             text-align: center;
             transform: scale(0.75);
             opacity: 0;
             transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
         }
         #feedback-popup-card.timeout-style {
-            background: linear-gradient(135deg, #e11d48, #be123c, #881337);
+            background: linear-gradient(135deg, #f45d7e, #be123c);
             border-color: #fecdd3;
         }
         #feedback-popup-card.show {
@@ -1226,23 +500,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             opacity: 1;
         }
         #feedback-popup-icon { font-size: 3.5rem; margin-bottom: 0.25rem; display: inline-flex; align-items: center; justify-content: center; }
-        #feedback-popup-icon svg { width: 1.05em; height: 1.05em; display: block; }
-        #feedback-popup-title { font-size: 1.85rem; font-weight: 800; color: #fde68a; }
+        #feedback-popup-title { font-size: 1.85rem; font-weight: 900; color: #ffdf9e; }
         #feedback-popup-word {
             font-size: 1.2rem;
-            font-weight: 700;
+            font-weight: 800;
             margin-top: 0.35rem;
-            background: rgba(0,0,0,0.25);
+            background: rgba(29, 23, 76, 0.35);
             padding: 0.25rem 1rem;
             border-radius: 999px;
             display: inline-block;
         }
 
-        /* Schermata Iniziale con Selezione 6 Macrocategorie */
+        /* Schermata Iniziale con Selezione Categorie */
         #start-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.86);
+            background: rgba(29, 23, 76, 0.88);
             backdrop-filter: blur(6px);
             z-index: 40;
             display: flex;
@@ -1253,51 +526,69 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         .start-card {
             background: #ffffff;
-            border-radius: 1.5rem;
-            max-width: 34rem;
+            border-radius: 1.65rem;
+            max-width: 36rem;
             width: 100%;
             padding: 1.35rem;
             text-align: center;
-            border: 3px solid #38bdf8;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            border: 3.5px solid var(--brand-orange);
+            box-shadow: 0 12px 0 rgba(29, 23, 76, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.6);
             max-height: 95dvh;
             overflow-y: auto;
+        }
+
+        .start-top-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .start-marchio {
+            height: 3.2rem;
+            width: auto;
+        }
+
+        .start-logotipo {
+            height: 2.3rem;
+            width: auto;
         }
 
         .start-badge {
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
-            background: #e0f2fe;
-            color: #0369a1;
-            font-weight: 800;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            font-weight: 900;
             font-size: 0.75rem;
-            padding: 0.3rem 0.85rem;
+            padding: 0.28rem 0.85rem;
             border-radius: 999px;
-            margin-bottom: 0.5rem;
-            border: 1px solid #7dd3fc;
+            margin-bottom: 0.35rem;
+            border: 1.5px solid #c7bfff;
         }
 
         .start-title {
-            font-size: 1.7rem;
-            font-weight: 800;
-            color: #0c4a6e;
-            margin-bottom: 0.3rem;
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            margin-bottom: 0.25rem;
         }
 
         .start-desc {
-            color: #475569;
-            font-size: 0.86rem;
+            color: #4b5563;
+            font-size: 0.88rem;
             line-height: 1.35;
             margin-bottom: 0.85rem;
         }
 
         .category-section-label {
             font-size: 0.78rem;
-            font-weight: 800;
+            font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: #0369a1;
+            color: var(--brand-purple);
             margin-bottom: 0.5rem;
             text-align: left;
         }
@@ -1316,9 +607,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
 
         .category-card {
-            background: #f8fafc;
-            border: 2px solid #cbd5e1;
-            border-radius: 0.95rem;
+            background: #f8f7ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 1rem;
             padding: 0.55rem 0.45rem;
             cursor: pointer;
             display: flex;
@@ -1326,20 +617,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             align-items: center;
             justify-content: center;
             gap: 0.18rem;
+            box-shadow: 0 3px 0 #e0dcff;
             transition: transform 0.14s, border-color 0.14s, background-color 0.14s, box-shadow 0.14s;
             font-family: inherit;
         }
 
         .category-card:hover {
-            border-color: #38bdf8;
-            background: #f0f9ff;
+            border-color: var(--brand-purple);
+            background: var(--brand-purple-light);
             transform: translateY(-2px);
         }
 
         .category-card.selected {
-            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
-            border-color: #0284c7;
-            box-shadow: 0 6px 14px -3px rgba(2, 132, 199, 0.35);
+            background: linear-gradient(180deg, #fff7e6 0%, #ffe6b3 100%);
+            border-color: var(--brand-orange);
+            box-shadow: 0 4px 0 var(--brand-orange-dark);
             transform: scale(1.02);
         }
 
@@ -1349,54 +641,84 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }
 
         .category-name {
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #0f172a;
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: var(--brand-navy);
         }
 
         .category-sub {
-            font-size: 0.66rem;
-            font-weight: 600;
-            color: #475569;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #6b7280;
         }
 
         .rules-list {
             text-align: left;
-            background: #f0f9ff;
-            border: 1px solid #bae6fd;
-            border-radius: 0.9rem;
-            padding: 0.6rem 0.8rem;
-            margin-bottom: 0.9rem;
-            font-size: 0.78rem;
-            color: #1e293b;
+            background: #f6f5ff;
+            border: 2px solid #e0dcff;
+            border-radius: 0.95rem;
+            padding: 0.6rem 0.85rem;
+            margin-bottom: 0.95rem;
+            font-size: 0.8rem;
+            color: var(--brand-navy);
             display: flex;
             flex-direction: column;
             gap: 0.3rem;
         }
 
+        .start-actions-row {
+            display: flex;
+            gap: 0.55rem;
+            align-items: stretch;
+        }
+
+        .btn-back-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #c7bfff;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 0.85rem 1rem;
+            border-radius: 0.95rem;
+            box-shadow: 0 5px 0 #c7bfff;
+            transition: transform 0.14s, background-color 0.14s;
+        }
+        .btn-back-home:hover { background: #dcd6ff; }
+        .btn-back-home:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c7bfff;
+        }
+
         .btn-start-game {
-            width: 100%;
-            background: linear-gradient(90deg, #0284c7, #2563eb);
+            flex: 1;
+            background: linear-gradient(135deg, #4b39ef, #6554ff);
             color: #ffffff;
-            font-weight: 800;
+            font-weight: 900;
             font-size: 1rem;
             padding: 0.85rem 1.25rem;
-            border-radius: 0.9rem;
+            border-radius: 0.95rem;
             border: none;
             cursor: pointer;
-            box-shadow: 0 10px 20px -5px rgba(2, 132, 199, 0.5);
-            transition: transform 0.15s, filter 0.15s;
+            box-shadow: 0 5px 0 var(--brand-purple-dark);
+            transition: transform 0.14s, filter 0.14s;
             font-family: inherit;
         }
         .btn-start-game:hover { filter: brightness(1.08); }
-        .btn-start-game:active { transform: scale(0.97); }
+        .btn-start-game:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--brand-purple-dark);
+        }
 
         /* Modale Fine Partita */
         #gameover-modal {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.68);
-            backdrop-filter: blur(4px);
+            background: rgba(29, 23, 76, 0.78);
+            backdrop-filter: blur(5px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -1409,13 +731,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         #gameover-card {
             background: white;
-            border-radius: 1.5rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            max-width: 27rem;
+            border-radius: 1.65rem;
+            box-shadow: 0 10px 0 var(--brand-purple), 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            max-width: 28rem;
             width: 100%;
             padding: 1.75rem;
             text-align: center;
-            border: 3px solid #38bdf8;
+            border: 3.5px solid var(--brand-orange);
             transform: scale(0.95);
             opacity: 0;
             transition: transform 0.25s, opacity 0.25s;
@@ -1423,41 +745,41 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         #gameover-card.show { transform: scale(1); opacity: 1; }
 
         .gameover-icon {
-            width: 4rem;
-            height: 4rem;
-            background: #e0f2fe;
-            border-radius: 1rem;
+            width: 4.25rem;
+            height: 4.25rem;
+            background: var(--brand-purple-light);
+            border-radius: 1.15rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.25rem;
+            font-size: 2.35rem;
             margin: 0 auto 0.9rem;
-            border: 1px solid #7dd3fc;
+            border: 2px solid #c7bfff;
         }
 
-        .gameover-title { font-size: 1.7rem; font-weight: 800; color: #0c4a6e; margin-bottom: 0.4rem; }
-        .gameover-desc { color: #475569; font-size: 0.9rem; margin-bottom: 1.15rem; }
+        .gameover-title { font-size: 1.75rem; font-weight: 900; color: var(--brand-navy); margin-bottom: 0.4rem; }
+        .gameover-desc { color: #4b5563; font-size: 0.92rem; margin-bottom: 1.15rem; }
 
         .gameover-stats {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
             gap: 0.5rem;
-            background: #f0f9ff;
+            background: #f6f5ff;
             padding: 0.85rem;
-            border-radius: 1rem;
+            border-radius: 1.1rem;
             margin-bottom: 1.15rem;
-            border: 1px solid #bae6fd;
+            border: 2px solid #e0dcff;
         }
 
         /* Particelle decorative sullo sfondo */
         @keyframes floatBg {
-            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.35; }
-            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.08; }
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.28; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.06; }
         }
         .bg-particle {
             position: fixed;
             top: -10vh;
-            color: #7dd3fc;
+            color: #ffa71a;
             pointer-events: none;
             z-index: 0;
             animation: floatBg linear infinite;
@@ -1478,7 +800,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             margin-bottom: 0.35rem !important;
             padding: 0.35rem 0.75rem !important;
         }
-        body.is-fullscreen #game-header .header-subtitle { display: none !important; }
         body.is-fullscreen #prompt-panel,
         body.is-fullscreen #game-main { max-width: 100% !important; }
     </style>
@@ -1487,37 +808,38 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     <div id="bg-particles-container" aria-hidden="true"></div>
 
+    <!-- Header del Gioco con Marchio, Logotipo e Tasto Home -->
     <header id="game-header">
-        <div class="header-brand">
-            <div class="brand-icon" aria-hidden="true">🎧</div>
-            <div>
-                <h1 class="brand-title">Listen <span>&amp; Catch</span></h1>
-                <p class="header-subtitle">Ascolta la pronuncia inglese e acchiappa la figura giusta!</p>
-            </div>
+        <div class="header-left">
+            <a href="../index.html" class="brand" aria-label="Torna alla Home di LingoMiniGames">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="Mascotte LingoMiniGames" class="brand-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="LingoMiniGames" class="brand-logotipo">
+            </a>
+            <span class="game-pill">🎧 Listen &amp; Catch</span>
         </div>
 
         <div class="controls-group">
+            <a href="../index.html" class="btn btn-home" title="Torna alla pagina principale">
+                <span>🏠</span><span>Home</span>
+            </a>
             <button id="change-category-btn" type="button" class="btn btn-amber" title="Cambia la macrocategoria tematica">
                 <span id="current-category-icon">🌍</span><span id="current-category-label">Mix Completo</span>
             </button>
-            <button id="fullscreen-btn" type="button" class="btn btn-emerald" title="Schermo intero">
+            <button id="fullscreen-btn" type="button" class="btn btn-mint" title="Schermo intero">
                 <span id="fullscreen-icon">⛶</span><span id="fullscreen-label">Schermo Intero</span>
-            </button>
-            <button id="test-audio-btn" type="button" class="btn btn-sky" title="Verifica audio">
-                <span>🔊</span><span>Test Audio</span>
             </button>
 
             <div class="stat-box">
                 <span class="stat-label">Round:</span>
-                <span id="round-display" class="stat-value">15 / 15</span>
+                <span id="round-display" class="stat-value">1 / 15</span>
             </div>
             <div class="stat-box">
                 <span class="stat-label">Punti:</span>
-                <span id="score-display" class="stat-value green">3125</span>
+                <span id="score-display" class="stat-value green">0</span>
             </div>
             <div class="stat-box">
                 <span class="stat-label">Streak:</span>
-                <span id="streak-display" class="stat-value amber">15 🔥</span>
+                <span id="streak-display" class="stat-value amber">0 🔥</span>
             </div>
             <div class="stat-box">
                 <span class="stat-label">Vite:</span>
@@ -1535,24 +857,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <button id="repeat-btn" type="button" class="btn-listen-big" title="Ascolta di nuovo la pronuncia">
                     <span>🔊</span><span>Riascolta</span>
                 </button>
-                <button id="hint-btn" type="button" class="btn-hint" title="Mostra il testo scritto (riduce il bonus punti)" style="opacity: 1;">
+                <button id="hint-btn" type="button" class="btn-hint" title="Mostra il testo scritto (riduce il bonus punti)">
                     <span>👁️</span><span>Mostra parola</span>
                 </button>
             </div>
-            <div id="word-reveal-box" class="">✅ Backpack (+278 pt)</div>
+            <div id="word-reveal-box" class="masked">🔒 Parola nascosta (ascolta bene!)</div>
         </div>
         <div class="timer-track" aria-hidden="true">
-            <div id="round-timer-bar" class="" style="width: 76.95%;"></div>
+            <div id="round-timer-bar"></div>
         </div>
     </section>
 
     <div id="audio-status-banner" role="status" aria-live="polite" class="hidden"></div>
 
-    <div id="feedback-popup" role="status" aria-live="polite" class="">
-        <div id="feedback-popup-card" class="">
-            <div id="feedback-popup-icon">🎒</div>
-            <div id="feedback-popup-title">Great Catch! +278</div>
-            <div id="feedback-popup-word">Backpack</div>
+    <div id="feedback-popup" role="status" aria-live="polite">
+        <div id="feedback-popup-card">
+            <div id="feedback-popup-icon">🎧</div>
+            <div id="feedback-popup-title">Great Catch!</div>
+            <div id="feedback-popup-word">Word</div>
         </div>
     </div>
 
@@ -1560,11 +882,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div id="options-grid"></div>
     </main>
 
-    <!-- Schermata Iniziale per scegliere la macrocategoria e sbloccare subito l'audio -->
-    <div id="start-overlay" class="">
+    <!-- Schermata Iniziale per scegliere la macrocategoria -->
+    <div id="start-overlay">
         <div class="start-card">
+            <div class="start-top-brand">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="" aria-hidden="true" class="start-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="LingoMiniGames" class="start-logotipo">
+            </div>
             <div class="start-badge">🎧 LISTENING CHALLENGE</div>
-            <h2 class="start-title">Listen &amp; Catch</h2>
+            <h1 class="start-title">Listen &amp; Catch</h1>
             <p class="start-desc">
                 Scegli un tema qui sotto, ascolta la pronuncia in inglese e tocca subito l'immagine giusta!
             </p>
@@ -1576,43 +902,44 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div>🔊 <strong>Ascolta:</strong> Il gioco pronuncia una frase in inglese (puoi riascoltarla quando vuoi).</div>
                 <div>⚡ <strong>Acchiappa:</strong> Tocca la figura giusta tra le 6 proposte prima che scada il tempo.</div>
             </div>
-            <div style="display: flex; gap: 0.5rem; align-items: stretch;">
-                
-                <button id="start-game-btn" type="button" class="btn-start-game" style="flex: 1;">Inizia con "Mix Completo" 🚀</button>
+
+            <div class="start-actions-row">
+                <a href="../index.html" class="btn-back-home" title="Torna alla Home">🏠 Home</a>
+                <button id="start-game-btn" type="button" class="btn-start-game">Inizia con "Mix Completo" 🚀</button>
             </div>
         </div>
     </div>
 
     <!-- Modale Fine Partita -->
-    <div id="gameover-modal" class="">
-        <div id="gameover-card" class="">
+    <div id="gameover-modal">
+        <div id="gameover-card">
             <div id="gameover-icon" class="gameover-icon">🏆</div>
             <h2 id="gameover-title" class="gameover-title">Awesome Listening!</h2>
-            <p id="gameover-desc" class="gameover-desc">Hai completato tutti i 15 round del tema "Mix Completo"!</p>
+            <p id="gameover-desc" class="gameover-desc">Hai completato tutti i 15 round!</p>
             <div class="gameover-stats">
                 <div>
                     <div class="stat-label">Punti</div>
-                    <div id="final-score" class="stat-value green" style="font-size: 1.2rem; margin-top: 2px;">3125</div>
+                    <div id="final-score" class="stat-value green" style="font-size: 1.2rem; margin-top: 2px;">0</div>
                 </div>
                 <div>
                     <div class="stat-label">Esatte</div>
-                    <div id="final-correct" class="stat-value" style="font-size: 1.2rem; margin-top: 2px;">15 / 15</div>
+                    <div id="final-correct" class="stat-value" style="font-size: 1.2rem; margin-top: 2px;">0 / 15</div>
                 </div>
                 <div>
                     <div class="stat-label">Max Streak</div>
-                    <div id="final-streak" class="stat-value amber" style="font-size: 1.2rem; margin-top: 2px;">15 🔥</div>
+                    <div id="final-streak" class="stat-value amber" style="font-size: 1.2rem; margin-top: 2px;">0 🔥</div>
                 </div>
             </div>
-            <div style="display: flex; gap: 0.5rem;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="../index.html" class="btn btn-home" style="flex: 0.8; justify-content: center; padding: 0.85rem;">🏠 Home</a>
                 <button id="modal-change-cat-btn" type="button" class="btn btn-amber" style="flex: 1; justify-content: center; padding: 0.85rem;">Cambia Tema 📂</button>
-                <button id="play-again-btn" type="button" class="btn-start-game" style="flex: 1.4;">Gioca Ancora 🔄</button>
+                <button id="play-again-btn" type="button" class="btn-start-game" style="flex: 1.3;">Gioca Ancora 🔄</button>
             </div>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // 6 Macrocategorie tematiche per ragazzi di ~12 anni
             const CATEGORIES = {
                 mix: {
                     id: 'mix',
@@ -1807,7 +1134,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 }
             };
 
-            // Popola "Mix Completo" unendo tutti i vocaboli senza duplicati
             const seenWords = new Set();
             ['food', 'travel', 'city', 'tech', 'sport', 'freetime', 'body', 'christmas'].forEach(catKey => {
                 CATEGORIES[catKey].items.forEach(item => {
@@ -1840,11 +1166,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             const currentCategoryLabelEl = document.getElementById('current-category-label');
             const modalChangeCatBtn = document.getElementById('modal-change-cat-btn');
             const restartBtn = document.getElementById('restart-btn');
-            const downloadBtn = document.getElementById('download-btn');
             const fullscreenBtn = document.getElementById('fullscreen-btn');
             const fullscreenIconEl = document.getElementById('fullscreen-icon');
             const fullscreenLabelEl = document.getElementById('fullscreen-label');
-            const testAudioBtn = document.getElementById('test-audio-btn');
             const audioStatusBanner = document.getElementById('audio-status-banner');
 
             const feedbackPopup = document.getElementById('feedback-popup');
@@ -1878,12 +1202,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             let isRoundLocked = false;
             let isFullscreenActive = false;
 
-            // Timer del singolo round
             let roundTimerInterval = null;
             let roundStartTime = 0;
             let timeRemainingRatio = 1;
 
-            // Stato Audio & Sintesi Vocale
             let audioContext = null;
             let currentUtterance = null;
             let currentFallbackAudio = null;
@@ -2060,11 +1382,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 );
             }
 
-            function playFallbackTTS(text, isTest = false, reqId = speechRequestId) {
+            function playFallbackTTS(text, reqId = speechRequestId) {
                 if (reqId !== speechRequestId) return;
                 if (!navigator.onLine) {
                     repeatBtn.classList.remove('speaking');
-                    if (isTest) showAudioStatus('📴 Modalità Offline: attiva le voci inglesi del sistema operativo.', 'info', 4000);
                     return;
                 }
                 try {
@@ -2076,7 +1397,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     audio.onplay = () => {
                         if (reqId !== speechRequestId) { audio.pause(); return; }
                         repeatBtn.classList.add('speaking');
-                        if (isTest) showAudioStatus(`🔊 Audio OK (Stream TTS): "${text}"`, 'success', 3200);
                     };
 
                     audio.onended = () => {
@@ -2085,10 +1405,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     };
 
                     audio.onerror = () => {
-                        if (reqId === speechRequestId) {
-                            repeatBtn.classList.remove('speaking');
-                            if (isTest) showAudioStatus('⚠️ Impossibile riprodurre audio.', 'error', 3500);
-                        }
+                        if (reqId === speechRequestId) repeatBtn.classList.remove('speaking');
                     };
 
                     const p = audio.play();
@@ -2102,7 +1419,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 }
             }
 
-            function speakPhrase(text, isTest = false) {
+            function speakPhrase(text) {
                 if (!text) return;
                 unlockAudioEngine();
                 stopAllSpeech();
@@ -2132,7 +1449,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             clearTimeout(speechFallbackTimer);
                             speechFallbackTimer = null;
                             repeatBtn.classList.add('speaking');
-                            if (isTest) showAudioStatus(`🔊 Audio OK (Voce Offline): "${text}"`, 'success', 3200);
                         };
 
                         utterance.onend = () => {
@@ -2150,7 +1466,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             if (reqId !== speechRequestId) return;
                             if (!speechStarted && !fallbackTriggered) {
                                 fallbackTriggered = true;
-                                playFallbackTTS(text, isTest, reqId);
+                                playFallbackTTS(text, reqId);
                             } else {
                                 repeatBtn.classList.remove('speaking');
                             }
@@ -2164,7 +1480,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             } catch (e) {
                                 if (!fallbackTriggered) {
                                     fallbackTriggered = true;
-                                    playFallbackTTS(text, isTest, reqId);
+                                    playFallbackTTS(text, reqId);
                                 }
                             }
                         }, 40);
@@ -2174,14 +1490,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             fallbackTriggered = true;
                             try { window.speechSynthesis.cancel(); } catch (e) {}
                             currentUtterance = null;
-                            playFallbackTTS(text, isTest, reqId);
+                            playFallbackTTS(text, reqId);
                         }, 900);
 
                         return;
                     } catch (err) {}
                 }
 
-                playFallbackTTS(text, isTest, reqId);
+                playFallbackTTS(text, reqId);
             }
 
             if ('speechSynthesis' in window) {
@@ -2195,14 +1511,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     document.body.classList.add('is-fullscreen');
                     fullscreenIconEl.textContent = '🡼';
                     fullscreenLabelEl.textContent = 'Esci';
-                    fullscreenBtn.classList.remove('btn-emerald');
+                    fullscreenBtn.classList.remove('btn-mint');
                     fullscreenBtn.classList.add('btn-amber');
                 } else {
                     document.body.classList.remove('is-fullscreen');
                     fullscreenIconEl.textContent = '⛶';
                     fullscreenLabelEl.textContent = 'Schermo Intero';
                     fullscreenBtn.classList.remove('btn-amber');
-                    fullscreenBtn.classList.add('btn-emerald');
+                    fullscreenBtn.classList.add('btn-mint');
                 }
             }
 
@@ -2422,7 +1738,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
                 const activePool = CATEGORIES[selectedCategoryId].items;
 
-                // Crea 5 distrattori diversi dal target nella stessa categoria + il target = 6 opzioni
                 const distractors = shuffleArray(
                     activePool.filter(item => item.word !== currentTarget.word)
                 ).slice(0, 5);
@@ -2533,51 +1848,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 loadNextRound();
             }
 
-            function downloadStandaloneFile() {
-                try {
-                    const clone = document.documentElement.cloneNode(true);
-                    const cloneBody = clone.querySelector('body');
-                    if (cloneBody) cloneBody.classList.remove('is-fullscreen');
-                    const cloneDownloadBtn = clone.querySelector('#download-btn');
-                    if (cloneDownloadBtn) cloneDownloadBtn.remove();
-                    const cloneGrid = clone.querySelector('#options-grid');
-                    if (cloneGrid) cloneGrid.innerHTML = '';
-                    const cloneCatGrid = clone.querySelector('#category-grid');
-                    if (cloneCatGrid) cloneCatGrid.innerHTML = '';
-                    const cloneBg = clone.querySelector('#bg-particles-container');
-                    if (cloneBg) cloneBg.innerHTML = '';
-                    const cloneStart = clone.querySelector('#start-overlay');
-                    if (cloneStart) cloneStart.classList.remove('hidden');
-                    const cloneStartBtn = clone.querySelector('#start-game-btn');
-                    if (cloneStartBtn) cloneStartBtn.textContent = 'Inizia con "Mix Completo" 🚀';
-                    const cloneCatIcon = clone.querySelector('#current-category-icon');
-                    if (cloneCatIcon) cloneCatIcon.textContent = '🌍';
-                    const cloneCatLabel = clone.querySelector('#current-category-label');
-                    if (cloneCatLabel) cloneCatLabel.textContent = 'Mix Completo';
-                    const cloneBanner = clone.querySelector('#audio-status-banner');
-                    if (cloneBanner) {
-                        cloneBanner.classList.add('hidden');
-                        cloneBanner.textContent = '';
-                    }
-
-                    const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
-                    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-                    const blobUrl = URL.createObjectURL(blob);
-
-                    const downloadLink = document.createElement('a');
-                    downloadLink.href = blobUrl;
-                    downloadLink.download = 'listen-and-catch-offline.html';
-                    document.body.appendChild(downloadLink);
-                    downloadLink.click();
-                    document.body.removeChild(downloadLink);
-
-                    showAudioStatus('📥 File "listen-and-catch-offline.html" scaricato senza il pulsante Salva Offline!', 'success', 4500);
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-                } catch (err) {
-                    showAudioStatus('⚠️ Usa il pulsante Scarica dell\'editor in alto a destra.', 'error', 4000);
-                }
-            }
-
             // Event Listeners
             startGameBtn.addEventListener('click', startNewGame);
             changeCategoryBtn.addEventListener('click', openCategorySelector);
@@ -2590,17 +1860,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             });
 
             hintBtn.addEventListener('click', revealHint);
-
-            testAudioBtn.addEventListener('click', () => {
-                speakPhrase('Listen carefully and catch the right picture!', true);
-            });
-
             fullscreenBtn.addEventListener('click', toggleFullscreen);
-            if (downloadBtn) downloadBtn.addEventListener('click', downloadStandaloneFile);
 
             renderCategorySelector();
             createBackgroundParticles();
         });
     </script>
 
-</body></html>
+</body>
+</html>
