@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ParolòMiniGames: 6 giochi didattici gratuiti per allenare vocabolario, pronuncia, ortografia e grammatica inglese attraverso 9 categorie tematiche.">
+    <meta name="description" content="ParolòMiniGames: 8 giochi didattici gratuiti per allenare vocabolario, pronuncia, ortografia e grammatica inglese, dalle sfide tematiche ai livelli avanzati.">
     <meta property="og:site_name" content="ParolòMiniGames">
     <meta name="application-name" content="ParolòMiniGames">
     <base target="_self">
@@ -263,7 +263,31 @@
             font-weight: 500;
         }
 
-        /* Griglia dei 6 Giochi */
+        .level-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .level-pill.base {
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #c7bfff;
+        }
+
+        .level-pill.advanced {
+            background: #fff3db;
+            color: #9a5800;
+            border: 2px solid var(--brand-orange);
+        }
+
+        /* Griglia dei Giochi Base */
         .games-grid {
             display: grid;
             grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -279,6 +303,28 @@
         @media (min-width: 1024px) {
             .games-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        /* Sezione Giochi Avanzati (2 colonne centrate) */
+        .advanced-section {
+            margin-top: 3rem;
+            background: linear-gradient(180deg, rgba(255, 251, 235, 0.9) 0%, rgba(255, 243, 219, 0.7) 100%);
+            border: 2.5px solid #ffd480;
+            border-radius: 1.75rem;
+            padding: 1.75rem 1.5rem;
+            box-shadow: 0 8px 0 #f5d08a;
+        }
+
+        .games-grid-advanced {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .games-grid-advanced {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
@@ -307,6 +353,16 @@
             box-shadow: 0 3px 0 var(--brand-purple);
         }
 
+        .game-card.advanced-card {
+            border-color: #ffd480;
+            box-shadow: 0 7px 0 #f3c46b;
+        }
+
+        .game-card.advanced-card:hover {
+            border-color: var(--brand-orange-dark);
+            box-shadow: 0 11px 0 var(--brand-orange-dark);
+        }
+
         .card-top {
             display: flex;
             align-items: flex-start;
@@ -333,6 +389,8 @@
         .icon-coral  { background: linear-gradient(135deg, #e11d48, #fb7185); }
         .icon-violet { background: linear-gradient(135deg, #7c3aed, #a855f7); }
         .icon-mint   { background: linear-gradient(135deg, #059669, #34d399); }
+        .icon-indigo { background: linear-gradient(135deg, #3730a3, #4f46e5); }
+        .icon-amber  { background: linear-gradient(135deg, #d97706, #f59e0b); }
 
         .skill-badge {
             font-size: 0.74rem;
@@ -348,6 +406,8 @@
         .badge-coral  { background: #ffe4ea; color: #be123c; }
         .badge-violet { background: #f3e8ff; color: #6b21a8; }
         .badge-mint   { background: #d1fae5; color: #047857; }
+        .badge-indigo { background: #e0e7ff; color: #3730a3; }
+        .badge-amber  { background: #fef3c7; color: #92400e; }
 
         .game-title {
             font-size: 1.32rem;
@@ -390,6 +450,16 @@
         .game-card:hover .play-btn {
             background: var(--brand-orange);
             color: var(--brand-navy);
+        }
+
+        .advanced-card .play-btn {
+            background: #fff3db;
+            color: #9a5800;
+        }
+
+        .advanced-card:hover .play-btn {
+            background: var(--brand-purple);
+            color: #ffffff;
         }
 
         .play-btn span {
@@ -747,7 +817,7 @@
                 <div class="hero-badge">IMPARA L'INGLESE GIOCANDO • 100% GRATUITO</div>
                 <h1>Allena Vocabolario, Ascolto e <span>Grammatica Inglese</span></h1>
                 <p>
-                    Scegli uno dei 6 mini-giochi interattivi con pronuncia audio integrata. Ogni sfida include 9 categorie tematiche selezionabili prima di iniziare la partita.
+                    Scegli uno degli 8 mini-giochi interattivi con pronuncia audio integrata: 6 sfide tematiche su 9 categorie e 2 di grammatica su verbi irregolari e preposizioni.
                 </p>
             </div>
             <div class="hero-mascot-wrap" aria-hidden="true">
@@ -760,13 +830,14 @@
     <!-- Contenuto Principale -->
     <main class="main-wrapper">
 
-        <!-- Griglia dei 6 Giochi -->
+        <!-- Griglia dei 6 Giochi Base (9 Categorie Tematiche) -->
         <section id="giochi" aria-labelledby="giochi-heading">
             <div class="section-header">
                 <div>
-                    <h2 id="giochi-heading" class="section-title">Scegli la tua sfida</h2>
-                    <p class="section-subtitle">Clicca su un gioco per avviarlo subito nel browser su PC, tablet o smartphone</p>
+                    <h2 id="giochi-heading" class="section-title">Sfide Tematiche Base</h2>
+                    <p class="section-subtitle">6 mini-giochi con 9 categorie tematiche selezionabili (Cibo, Viaggi, Città, Tech, Sport, Corpo Umano, Natale e Mix)</p>
                 </div>
+                <span class="level-pill base">🗂️ 9 Temi Selezionabili</span>
             </div>
 
             <div class="games-grid">
@@ -874,6 +945,53 @@
             </div>
         </section>
 
+        <!-- Sezione Separata: Palestra di Grammatica -->
+        <section id="giochi-avanzati" class="advanced-section" aria-labelledby="avanzati-heading">
+            <div class="section-header">
+                <div>
+                    <h2 id="avanzati-heading" class="section-title">🔥 Palestra di Grammatica</h2>
+                    <p class="section-subtitle">Allenamenti mirati a difficoltà maggiore su paradigmi irregolari e preposizioni di tempo e luogo</p>
+                </div>
+                <span class="level-pill advanced">⭐ Focus Grammatica</span>
+            </div>
+
+            <div class="games-grid-advanced">
+                <!-- 7. Verb Trio -->
+                <a href="games/verb-trio.html" class="game-card advanced-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-indigo" aria-hidden="true">📚</div>
+                            <span class="skill-badge badge-indigo">70 Verbi Irregolari</span>
+                        </div>
+                        <h3 class="game-title">Verb Trio</h3>
+                        <p class="game-desc">
+                            Completa al volo le tre colonne dei verbi irregolari inglesi (Base Form, Past Simple e Past Participle) e ripeti il trio ad alta voce.
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-btn">ACCETTA LA SFIDA <span>→</span></span>
+                    </div>
+                </a>
+
+                <!-- 8. Preposition Rush -->
+                <a href="games/preposition-rush.html" class="game-card advanced-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-amber" aria-hidden="true">🎯</div>
+                            <span class="skill-badge badge-amber">IN • ON • AT</span>
+                        </div>
+                        <h3 class="game-title">Preposition Rush</h3>
+                        <p class="game-desc">
+                            Leggi la frase inglese, cogli l'indizio di tempo o di luogo e scegli rapidamente la preposizione esatta tra IN, ON e AT.
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-btn">ACCETTA LA SFIDA <span>→</span></span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
         <!-- Sezione Didattica & SEO -->
         <section id="metodo" class="info-section" aria-labelledby="metodo-heading">
             <div class="info-header-row">
@@ -891,14 +1009,14 @@
                     <div class="info-item-icon" aria-hidden="true">🔊</div>
                     <h3>Pronuncia Audio Integrata</h3>
                     <p>
-                        Ogni parola e ogni frase viene pronunciata in inglese tramite sintesi vocale nativa, associando subito suono, immagine e scrittura.
+                        Ogni parola, paradigma verbale e frase viene pronunciata in inglese tramite sintesi vocale nativa, associando subito suono, significato e scrittura.
                     </p>
                 </div>
                 <div class="info-item">
                     <div class="info-item-icon" aria-hidden="true">🗂️</div>
-                    <h3>9 Macrocategorie Tematiche</h3>
+                    <h3>Temi Mirati e Sfide di Grammatica</h3>
                     <p>
-                        Puoi esercitarti su un argomento specifico (Cibo, Viaggi, Città, Tech, Sport, Corpo Umano, Natale) oppure affrontare il Mix Completo.
+                        Nei 6 giochi base puoi scegliere tra 9 macrocategorie (Cibo, Viaggi, Città, Tech, Sport, Corpo Umano, Natale e Mix), mentre nei 2 giochi di grammatica alleni verbi irregolari e preposizioni.
                     </p>
                 </div>
                 <div class="info-item">
@@ -955,7 +1073,8 @@
         <div class="footer-inner">
             <div>© 2026 ParolòMiniGames • Portale Didattico Gratuito</div>
             <div class="footer-links">
-                <a href="#giochi">Giochi</a>
+                <a href="#giochi">Giochi Base</a>
+                <a href="#giochi-avanzati">Grammatica</a>
                 <a href="#metodo">Metodo</a>
                 <a href="#consigli">Consigli &amp; Bug</a>
                 <button type="button" id="open-privacy-btn">Privacy &amp; Cookie Policy</button>
