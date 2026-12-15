@@ -70,10 +70,8 @@
             margin: 0 auto;
             padding: 0.65rem 1.25rem;
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
+            justify-content: flex-start;
         }
 
         .brand {
@@ -94,38 +92,16 @@
         .brand-logotipo {
             height: 3.5rem;
             width: auto;
-            max-width: 13rem;
+            max-width: 20rem;
             display: block;
             object-fit: contain;
-        }
-
-        .nav-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .nav-link {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-main);
-            padding: 0.5rem 0.85rem;
-            border-radius: 0.75rem;
-            transition: background-color 0.15s, color 0.15s;
-            white-space: nowrap;
-        }
-
-        .nav-link:hover {
-            background: var(--brand-purple-light);
-            color: var(--brand-purple);
         }
 
         /* Hero Section */
         .hero {
             background: radial-gradient(circle at top right, #4b39ef 0%, #2b217a 48%, #1d174c 100%);
             color: #ffffff;
-            padding: 2.75rem 1.25rem 3.25rem;
+            padding: 2.5rem 1.25rem 2.75rem;
             text-align: center;
             position: relative;
             overflow: hidden;
@@ -170,33 +146,7 @@
             font-size: clamp(1rem, 2vw, 1.15rem);
             color: #e2e0ff;
             max-width: 42rem;
-            margin: 0 auto 1.5rem;
-        }
-
-        /* Barra dei 9 Temi Comuni */
-        .themes-strip {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 0.45rem;
-            max-width: 48rem;
             margin: 0 auto;
-        }
-
-        .theme-tag {
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: #ffffff;
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 0.32rem 0.75rem;
-            border-radius: 999px;
-            transition: border-color 0.15s, background-color 0.15s;
-        }
-
-        .theme-tag:hover {
-            border-color: var(--brand-orange);
-            background: rgba(255, 167, 26, 0.2);
         }
 
         /* Contenitore Principale */
@@ -540,11 +490,6 @@
                 <img src="marchio.svg" alt="Mascotte LingoMiniGames" class="brand-marchio">
                 <img src="logotipo.svg" alt="LingoMiniGames" class="brand-logotipo">
             </a>
-
-            <nav class="nav-actions" aria-label="Menu principale">
-                <a href="#giochi" class="nav-link">I 6 Giochi</a>
-                <a href="#metodo" class="nav-link">Come Funziona</a>
-            </nav>
         </div>
     </header>
 
@@ -556,17 +501,6 @@
             <p>
                 Scegli uno dei 6 mini-giochi interattivi con pronuncia audio integrata. Tutti i giochi condividono 9 categorie tematiche selezionabili prima di ogni partita.
             </p>
-            <div class="themes-strip" aria-label="Categorie disponibili nei giochi">
-                <span class="theme-tag">🌍 Mix Completo</span>
-                <span class="theme-tag">🍔 Cibo &amp; Bevande</span>
-                <span class="theme-tag">✈️ Viaggi &amp; Vacanze</span>
-                <span class="theme-tag">🏙️ Città &amp; Trasporti</span>
-                <span class="theme-tag">💻 Tech &amp; Scuola</span>
-                <span class="theme-tag">🏀 Sport &amp; Hobby</span>
-                <span class="theme-tag">🎯 Tempo Libero</span>
-                <span class="theme-tag">🧍 Parti del Corpo</span>
-                <span class="theme-tag">🎄 Natale</span>
-            </div>
         </div>
     </section>
 
