@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preposition Rush | ParolòMiniGames</title>
+    <link rel="icon" href="../ico.svg" type="image/svg+xml">
+    <style>
+        /* Reset e Variabili Immagine Coordinata ParolòMiniGames */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --brand-purple: #4b39ef;
+            --brand-purple-dark: #3524c7;
+            --brand-purple-light: #ebe8ff;
+            --brand-orange: #ffa71a;
+            --brand-orange-dark: #d98200;
+            --brand-navy: #1d174c;
+            --brand-coral: #f45d7e;
+            --brand-cyan: #0ea5e9;
+            --brand-mint: #10b981;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            max-width: 100vw;
+            max-height: 100dvh;
+            overflow: hidden !important;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(145deg, #4b39ef 0%, #2f229e 52%, #1d174c 100%);
+            color: var(--brand-navy);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.45rem 0.65rem;
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            body { padding: 0.6rem 1rem; }
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Intestazione con Marchio, Logotipo e Controlli */
+        #game-header {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 74rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border-radius: 1.15rem;
+            box-shadow: 0 6px 0 rgba(29, 23, 76, 0.35);
+            border: 2.5px solid var(--brand-purple-light);
+            padding: 0.45rem 0.85rem;
+            margin-bottom: 0.45rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+        }
+
+        @media (min-width: 1024px) {
+            #game-header {
+                flex-direction: row;
+                padding: 0.45rem 1rem;
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .brand-marchio {
+            height: 4rem;
+            width: auto;
+            max-width: 5rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .brand-logotipo {
+            height: 3.5rem;
+            width: auto;
+            max-width: 20rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .game-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #d4ceff;
+            font-size: 0.82rem;
+            font-weight: 900;
+            padding: 0.32rem 0.75rem;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
+        }
+
+        /* Controlli e Statistiche */
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 0.45rem 0.72rem;
+            border-radius: 0.8rem;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 0 rgba(29, 23, 76, 0.16);
+            cursor: pointer;
+            transition: transform 0.14s, background-color 0.14s, box-shadow 0.14s;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(29, 23, 76, 0.16);
+        }
+
+        .btn-home {
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border-color: #c8c1ff;
+        }
+        .btn-home:hover { background: #dcd6ff; }
+
+        .btn-amber {
+            background: #fff3db;
+            color: #9a5800;
+            border-color: var(--brand-orange);
+        }
+        .btn-amber:hover { background: #ffe5b3; }
+
+        .btn-mint {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #34d399;
+        }
+        .btn-mint:hover { background: #a7f3d0; }
+
+        .btn-primary {
+            background: var(--brand-orange);
+            color: var(--brand-navy);
+            border-color: #e08b00;
+            padding: 0.48rem 0.85rem;
+        }
+        .btn-primary:hover { background: #ffb53d; }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #f6f5ff;
+            padding: 0.4rem 0.65rem;
+            border-radius: 0.8rem;
+            border: 2px solid #e0dcff;
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--brand-purple);
+        }
+
+        .stat-value {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-value.green { color: #059669; }
+        .stat-value.amber { color: var(--brand-orange-dark); }
+
+        /* Area Principale Preposition Rush */
+        #game-main {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 74rem;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .blitz-arena {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            border: 3px solid var(--brand-orange);
+            box-shadow: 0 10px 0 rgba(29, 23, 76, 0.45);
+            padding: 0.7rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+        }
+
+        /* Barra del tempo */
+        .timer-track {
+            width: 100%;
+            height: 0.68rem;
+            background: var(--brand-purple-light);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1.5px solid #d4ceff;
+            flex-shrink: 0;
+        }
+
+        #round-timer-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-mint), var(--brand-cyan));
+            border-radius: 999px;
+            transition: width 0.08s linear, background-color 0.2s;
+        }
+        #round-timer-bar.warning { background: linear-gradient(90deg, var(--brand-orange), #fbbf24); }
+        #round-timer-bar.danger { background: linear-gradient(90deg, var(--brand-coral), #ef4444); }
+
+        /* Carta Centrale Frase */
+        .stimulus-stage {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            max-width: 48rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            background: linear-gradient(180deg, #f8f7ff 0%, #ebe8ff 100%);
+            border: 2.5px solid #d4ceff;
+            border-radius: 1.35rem;
+            padding: 0.85rem 1.2rem;
+            box-shadow: inset 0 2px 6px rgba(29, 23, 76, 0.05);
+            transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+        }
+
+        .stimulus-stage.correct-flash {
+            border-color: var(--brand-mint);
+            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            transform: scale(1.015);
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .stimulus-stage.wrong-flash {
+            border-color: var(--brand-coral);
+            background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+            animation: wrongShake 0.4s ease-in-out;
+        }
+
+        .context-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: #ffffff;
+            color: var(--brand-purple);
+            border: 1.5px solid #c7bfff;
+            font-size: 0.76rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.22rem 0.8rem;
+            border-radius: 999px;
+        }
+
+        .stimulus-emoji {
+            font-size: clamp(2.8rem, 10vh, 4.4rem);
+            line-height: 1;
+            filter: drop-shadow(0 5px 10px rgba(29, 23, 76, 0.16));
+            user-select: none;
+        }
+
+        .sentence-banner {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            background: #ffffff;
+            border: 2.5px solid var(--brand-purple);
+            border-bottom-width: 4.5px;
+            border-radius: 1.15rem;
+            padding: 0.65rem 1.35rem;
+            box-shadow: 0 6px 16px -3px rgba(75, 57, 239, 0.24);
+            cursor: pointer;
+            transition: transform 0.14s, background-color 0.14s;
+            font-family: inherit;
+            text-align: center;
+        }
+        .sentence-banner:hover {
+            transform: scale(1.02);
+            background: var(--brand-purple-light);
+        }
+        .sentence-banner:active { transform: scale(0.98); }
+
+        #displayed-sentence {
+            font-size: clamp(1.25rem, 3.6vh, 2.05rem);
+            font-weight: 900;
+            color: var(--brand-navy);
+            letter-spacing: 0.01em;
+            line-height: 1.3;
+        }
+
+        .blank-slot {
+            display: inline-block;
+            min-width: 3.4rem;
+            padding: 0.05rem 0.65rem;
+            margin: 0 0.2rem;
+            border-radius: 0.65rem;
+            background: #fffbeb;
+            border: 2.5px dashed var(--brand-orange);
+            color: var(--brand-orange-dark);
+            font-weight: 900;
+            text-transform: lowercase;
+        }
+
+        .blank-slot.filled-ok {
+            background: #d1fae5;
+            border: 2.5px solid var(--brand-mint);
+            color: #065f46;
+        }
+
+        .listen-mini-icon {
+            font-size: 1.25rem;
+        }
+
+        .italian-meaning {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #4b5563;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 0.22rem 0.95rem;
+            border-radius: 999px;
+            border: 1.5px solid #dcd8ff;
+        }
+
+        /* 3 Pulsanti IN / ON / AT */
+        .prep-buttons-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.85rem;
+            width: 100%;
+            max-width: 44rem;
+            flex-shrink: 0;
+        }
+
+        .btn-prep {
+            border: none;
+            border-radius: 1.15rem;
+            padding: 0.9rem 0.8rem;
+            font-size: clamp(1.25rem, 3.3vh, 1.85rem);
+            font-weight: 900;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            box-shadow: 0 8px 18px -4px rgba(29, 23, 76, 0.28);
+            transition: transform 0.12s, filter 0.12s;
+            font-family: inherit;
+            user-select: none;
+            letter-spacing: 0.04em;
+        }
+
+        .btn-prep:hover:not(:disabled) {
+            filter: brightness(1.07);
+            transform: translateY(-2px);
+        }
+
+        .btn-prep:active:not(:disabled) {
+            transform: translateY(2px) scale(0.97);
+        }
+
+        .btn-prep:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+
+        .btn-in {
+            background: linear-gradient(135deg, #4b39ef, #6554ff);
+            border-bottom: 5px solid #3524c7;
+        }
+
+        .btn-on {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            border-bottom: 5px solid #0369a1;
+        }
+
+        .btn-at {
+            background: linear-gradient(135deg, #ffa71a, #f59e0b);
+            border-bottom: 5px solid #b45309;
+            color: var(--brand-navy);
+        }
+
+        .btn-prep.prep-correct {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            border-bottom-color: #064e3b !important;
+            color: #ffffff !important;
+            opacity: 1 !important;
+        }
+
+        .btn-prep.prep-wrong {
+            background: linear-gradient(135deg, #f45d7e, #e11d48) !important;
+            border-bottom-color: #881337 !important;
+            color: #ffffff !important;
+        }
+
+        /* Pop-up Risposta */
+        #feedback-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            pointer-events: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        #feedback-popup.active {
+            display: flex !important;
+        }
+
+        #feedback-popup-card {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            padding: 1.35rem 2rem;
+            border-radius: 1.6rem;
+            box-shadow: 0 25px 60px -10px rgba(0,0,0,0.65);
+            border: 4px solid var(--brand-orange);
+            text-align: center;
+            max-width: 92vw;
+            transform: scale(0.75);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s;
+        }
+        #feedback-popup-card.wrong-style {
+            background: linear-gradient(135deg, #f45d7e, #be123c);
+            border-color: #fecdd3;
+        }
+        #feedback-popup-card.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+        #feedback-popup-icon { font-size: 3rem; margin-bottom: 0.15rem; }
+        #feedback-popup-title { font-size: 1.65rem; font-weight: 900; color: #ffdf9e; }
+        #feedback-popup-word {
+            font-size: 1.12rem;
+            font-weight: 900;
+            margin-top: 0.35rem;
+            background: rgba(29, 23, 76, 0.38);
+            padding: 0.35rem 1.15rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+        #feedback-popup-sub {
+            font-size: 0.84rem;
+            font-weight: 700;
+            margin-top: 0.4rem;
+            color: #ecfdf5;
+            opacity: 0.94;
+        }
+
+        /* Schermata Iniziale */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(29, 23, 76, 0.88);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+        }
+
+        .start-card {
+            background: #ffffff;
+            border-radius: 1.65rem;
+            max-width: 35rem;
+            width: 100%;
+            padding: 1.45rem;
+            text-align: center;
+            border: 3.5px solid var(--brand-orange);
+            box-shadow: 0 12px 0 rgba(29, 23, 76, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            max-height: 95dvh;
+            overflow-y: auto;
+        }
+
+        .start-top-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .start-marchio {
+            height: 3.2rem;
+            width: auto;
+        }
+
+        .start-logotipo {
+            height: 2.3rem;
+            width: auto;
+        }
+
+        .start-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            font-weight: 900;
+            font-size: 0.75rem;
+            padding: 0.28rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 0.35rem;
+            border: 1.5px solid #c7bfff;
+        }
+
+        .start-title {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            margin-bottom: 0.3rem;
+        }
+
+        .start-desc {
+            color: #4b5563;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            margin-bottom: 0.9rem;
+        }
+
+        .prep-guide-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .prep-guide-card {
+            background: #f6f5ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 0.95rem;
+            padding: 0.55rem 0.4rem;
+        }
+
+        .prep-guide-tag {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--brand-purple);
+        }
+
+        .prep-guide-ex {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #4b5563;
+            margin-top: 0.15rem;
+            line-height: 1.25;
+        }
+
+        .length-label {
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--brand-purple);
+            margin-bottom: 0.45rem;
+            text-align: left;
+        }
+
+        .length-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .length-card {
+            background: #f8f7ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 0.95rem;
+            padding: 0.55rem 0.4rem;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 3px 0 #e0dcff;
+            transition: transform 0.14s, border-color 0.14s, background-color 0.14s;
+        }
+
+        .length-card:hover {
+            border-color: var(--brand-purple);
+            background: var(--brand-purple-light);
+        }
+
+        .length-card.selected {
+            background: linear-gradient(180deg, #fff7e6 0%, #ffe6b3 100%);
+            border-color: var(--brand-orange);
+            box-shadow: 0 4px 0 var(--brand-orange-dark);
+            transform: scale(1.02);
+        }
+
+        .length-num {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+        }
+
+        .length-sub {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .start-actions-row {
+            display: flex;
+            gap: 0.55rem;
+            align-items: stretch;
+        }
+
+        .btn-back-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #c7bfff;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 0.85rem 1rem;
+            border-radius: 0.95rem;
+            box-shadow: 0 5px 0 #c7bfff;
+            transition: transform 0.14s, background-color 0.14s;
+        }
+        .btn-back-home:hover { background: #dcd6ff; }
+        .btn-back-home:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c7bfff;
+        }
+
+        .btn-start-game {
+            flex: 1;
+            background: linear-gradient(135deg, #4b39ef, #6554ff);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 0.85rem 1.25rem;
+            border-radius: 0.95rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--brand-purple-dark);
+            transition: transform 0.14s, filter 0.14s;
+            font-family: inherit;
+        }
+        .btn-start-game:hover { filter: brightness(1.08); }
+        .btn-start-game:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--brand-purple-dark);
+        }
+
+        /* Modale Fine Partita */
+        #gameover-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(29, 23, 76, 0.78);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        #gameover-modal.active {
+            display: flex !important;
+        }
+
+        #gameover-card {
+            background: white;
+            border-radius: 1.65rem;
+            box-shadow: 0 10px 0 var(--brand-purple), 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            max-width: 28rem;
+            width: 100%;
+            padding: 1.6rem;
+            text-align: center;
+            border: 3.5px solid var(--brand-orange);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: transform 0.25s, opacity 0.25s;
+        }
+        #gameover-card.show { transform: scale(1); opacity: 1; }
+
+        .gameover-icon {
+            width: 4rem;
+            height: 4rem;
+            background: var(--brand-purple-light);
+            border-radius: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin: 0 auto 0.75rem;
+            border: 2px solid #c7bfff;
+        }
+
+        .gameover-title { font-size: 1.7rem; font-weight: 900; color: var(--brand-navy); margin-bottom: 0.35rem; }
+        .gameover-desc { color: #4b5563; font-size: 0.9rem; margin-bottom: 1rem; }
+
+        .gameover-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+            background: #f6f5ff;
+            padding: 0.85rem;
+            border-radius: 1.1rem;
+            margin-bottom: 1.1rem;
+            border: 2px solid #e0dcff;
+        }
+
+        /* Particelle decorative sullo sfondo */
+        @keyframes floatBg {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.28; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.06; }
+        }
+        .bg-particle {
+            position: fixed;
+            top: -10vh;
+            color: var(--brand-orange);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBg linear infinite;
+            font-weight: 800;
+        }
+
+        /* Modalità Schermo Intero */
+        body.is-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            z-index: 9999 !important;
+            padding: 0.4rem 0.65rem !important;
+            overflow: hidden !important;
+        }
+        body.is-fullscreen #game-header {
+            max-width: 100% !important;
+            margin-bottom: 0.35rem !important;
+            padding: 0.35rem 0.75rem !important;
+        }
+        body.is-fullscreen #game-main { max-width: 100% !important; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-particles-container" aria-hidden="true"></div>
+
+    <!-- Header del Gioco con Marchio, Logotipo e Tasto Home -->
+    <header id="game-header">
+        <div class="header-left">
+            <a href="../index.html" class="brand" aria-label="Torna alla Home di ParolòMiniGames">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="Mascotte ParolòMiniGames" class="brand-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="ParolòMiniGames" class="brand-logotipo">
+            </a>
+            <span class="game-pill">🎯 Preposition Rush</span>
+        </div>
+
+        <div class="controls-group">
+            <a href="../index.html" class="btn btn-home" title="Torna alla pagina principale">
+                <span>🏠</span><span>Home</span>
+            </a>
+            <button id="fullscreen-btn" type="button" class="btn btn-mint" title="Schermo intero">
+                <span id="fullscreen-icon">⛶</span><span id="fullscreen-label">Schermo Intero</span>
+            </button>
+
+            <div class="stat-box">
+                <span class="stat-label">Frase:</span>
+                <span id="round-display" class="stat-value">1 / 15</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Punti:</span>
+                <span id="score-display" class="stat-value green">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Streak:</span>
+                <span id="streak-display" class="stat-value amber">0 🔥</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Vite:</span>
+                <span id="lives-display" class="stat-value">❤️❤️❤️</span>
+            </div>
+
+            <button id="restart-btn" type="button" class="btn btn-primary">Ricomincia</button>
+        </div>
+    </header>
+
+    <div id="feedback-popup" role="status" aria-live="polite">
+        <div id="feedback-popup-card">
+            <div id="feedback-popup-icon">🎯</div>
+            <div id="feedback-popup-title">Correct!</div>
+            <div id="feedback-popup-word">I wake up at 7 o'clock.</div>
+            <div id="feedback-popup-sub">Orario preciso → AT</div>
+        </div>
+    </div>
+
+    <main id="game-main">
+        <section class="blitz-arena" aria-label="Area sfida Preposizioni IN ON AT">
+            <div class="timer-track" aria-hidden="true">
+                <div id="round-timer-bar" style="width: 100%;"></div>
+            </div>
+
+            <div id="stimulus-stage" class="stimulus-stage">
+                <div class="context-pill" id="context-pill">⏰ TEMPO</div>
+                <div id="stimulus-emoji" class="stimulus-emoji" aria-hidden="true">⏰</div>
+
+                <button id="sentence-banner" type="button" class="sentence-banner" title="Clicca per ascoltare la frase">
+                    <span class="listen-mini-icon">🔊</span>
+                    <span id="displayed-sentence">I wake up <span class="blank-slot">___</span> 7 o'clock.</span>
+                </button>
+
+                <div id="italian-meaning" class="italian-meaning">Mi sveglio alle 7 in punto.</div>
+            </div>
+
+            <div class="prep-buttons-row">
+                <button id="btn-in" type="button" class="btn-prep btn-in" data-prep="in" disabled>IN</button>
+                <button id="btn-on" type="button" class="btn-prep btn-on" data-prep="on" disabled>ON</button>
+                <button id="btn-at" type="button" class="btn-prep btn-at" data-prep="at" disabled>AT</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Schermata Iniziale -->
+    <div id="start-overlay">
+        <div class="start-card">
+            <div class="start-top-brand">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="" aria-hidden="true" class="start-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="ParolòMiniGames" class="start-logotipo">
+            </div>
+            <div class="start-badge">🎯 IN • ON • AT</div>
+            <h1 class="start-title">Preposition Rush</h1>
+            <p class="start-desc">
+                Leggi la frase inglese, osserva l'indizio e scegli al volo la preposizione giusta tra <strong>IN</strong>, <strong>ON</strong> e <strong>AT</strong>!
+            </p>
+
+            <div class="prep-guide-grid">
+                <div class="prep-guide-card">
+                    <div class="prep-guide-tag">IN</div>
+                    <div class="prep-guide-ex">Mesi, anni, stagioni, città, dentro luoghi</div>
+                </div>
+                <div class="prep-guide-card">
+                    <div class="prep-guide-tag" style="color: #0284c7;">ON</div>
+                    <div class="prep-guide-ex">Giorni, date, superfici, mezzi pubblici</div>
+                </div>
+                <div class="prep-guide-card">
+                    <div class="prep-guide-tag" style="color: var(--brand-orange-dark);">AT</div>
+                    <div class="prep-guide-ex">Orari precisi, notte, punti specifici</div>
+                </div>
+            </div>
+
+            <div class="length-label">Scegli quante frasi affrontare:</div>
+            <div class="length-grid" id="length-grid">
+                <button type="button" class="length-card" data-rounds="10">
+                    <div class="length-num">10 Frasi</div>
+                    <div class="length-sub">Partita Rapida</div>
+                </button>
+                <button type="button" class="length-card selected" data-rounds="15">
+                    <div class="length-num">15 Frasi</div>
+                    <div class="length-sub">Sfida Standard</div>
+                </button>
+                <button type="button" class="length-card" data-rounds="25">
+                    <div class="length-num">25 Frasi</div>
+                    <div class="length-sub">Maratona</div>
+                </button>
+            </div>
+
+            <div class="start-actions-row">
+                <a href="../index.html" class="btn-back-home" title="Torna alla Home">🏠 Home</a>
+                <button id="start-game-btn" type="button" class="btn-start-game">Inizia con 15 Frasi 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Fine Partita -->
+    <div id="gameover-modal">
+        <div id="gameover-card">
+            <div id="gameover-icon" class="gameover-icon">🎯</div>
+            <h2 id="gameover-title" class="gameover-title">Game Over!</h2>
+            <p id="gameover-desc" class="gameover-desc">Hai esaurito le vite. Riprova per padroneggiare IN, ON e AT!</p>
+            <div class="gameover-stats">
+                <div>
+                    <div class="stat-label">Punti</div>
+                    <div id="final-score" class="stat-value green" style="font-size: 1.2rem; margin-top: 2px;">0</div>
+                </div>
+                <div>
+                    <div class="stat-label">Esatte</div>
+                    <div id="final-correct" class="stat-value" style="font-size: 1.2rem; margin-top: 2px;">0 / 15</div>
+                </div>
+                <div>
+                    <div class="stat-label">Max Streak</div>
+                    <div id="final-streak" class="stat-value amber" style="font-size: 1.2rem; margin-top: 2px;">0 🔥</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="../index.html" class="btn btn-home" style="flex: 0.8; justify-content: center; padding: 0.85rem;">🏠 Home</a>
+                <button id="play-again-btn" type="button" class="btn-start-game" style="flex: 1.5;">Gioca Ancora 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const QUESTIONS = [
+                // TIME — AT
+                { before: "I wake up", after: "7 o'clock.", ans: "at", it: "Mi sveglio alle 7 in punto.", cat: "⏰ TEMPO", icon: "⏰", tip: "Orario preciso → AT" },
+                { before: "The train leaves", after: "half past nine.", ans: "at", it: "Il treno parte alle nove e mezza.", cat: "⏰ TEMPO", icon: "🚆", tip: "Orario preciso → AT" },
+                { before: "We usually have lunch", after: "noon.", ans: "at", it: "Di solito pranziamo a mezzogiorno.", cat: "⏰ TEMPO", icon: "🍽️", tip: "Momenti esatti (noon/midnight) → AT" },
+                { before: "Stars shine brightly", after: "night.", ans: "at", it: "Le stelle brillano di notte.", cat: "⏰ TEMPO", icon: "🌙", tip: "Espressione fissa: at night" },
+                { before: "What do you do", after: "the weekend?", ans: "at", it: "Cosa fai nel fine settimana?", cat: "⏰ TEMPO", icon: "🎉", tip: "Espressione inglese: at the weekend" },
+                { before: "Children get gifts", after: "Christmas.", ans: "at", it: "I bambini ricevono regali a Natale.", cat: "⏰ TEMPO", icon: "🎄", tip: "Festività senza 'Day' → AT" },
+                { before: "I can't talk", after: "the moment.", ans: "at", it: "Non posso parlare al momento.", cat: "⏰ TEMPO", icon: "📵", tip: "Espressione fissa: at the moment" },
+                { before: "The movie starts", after: "8:15 PM.", ans: "at", it: "Il film inizia alle 20:15.", cat: "⏰ TEMPO", icon: "🎬", tip: "Orario preciso → AT" },
+
+                // TIME — ON
+                { before: "We have English class", after: "Monday.", ans: "on", it: "Abbiamo lezione di inglese lunedì.", cat: "📅 TEMPO", icon: "📚", tip: "Giorni della settimana → ON" },
+                { before: "My birthday is", after: "May 14th.", ans: "on", it: "Il mio compleanno è il 14 maggio.", cat: "📅 TEMPO", icon: "🎂", tip: "Date precise → ON" },
+                { before: "We eat turkey", after: "Christmas Day.", ans: "on", it: "Mangiamo tacchino il giorno di Natale.", cat: "📅 TEMPO", icon: "🎅", tip: "Giorni specifici con 'Day' → ON" },
+                { before: "I always go running", after: "Sunday morning.", ans: "on", it: "Vado sempre a correre domenica mattina.", cat: "📅 TEMPO", icon: "🏃", tip: "Giorno + parte del giorno → ON" },
+                { before: "The concert is", after: "Friday night.", ans: "on", it: "Il concerto è venerdì sera.", cat: "📅 TEMPO", icon: "🎸", tip: "Giorno specifico → ON" },
+                { before: "She arrived", after: "25th December.", ans: "on", it: "È arrivata il 25 dicembre.", cat: "📅 TEMPO", icon: "🗓️", tip: "Data precisa → ON" },
+                { before: "The flight is", after: "time today!", ans: "on", it: "Il volo è in orario oggi!", cat: "📅 TEMPO", icon: "✈️", tip: "Espressione fissa: on time (puntuale)" },
+
+                // TIME — IN
+                { before: "My birthday is", after: "August.", ans: "in", it: "Il mio compleanno è in agosto.", cat: "🗓️ TEMPO", icon: "☀️", tip: "Mesi dell'anno → IN" },
+                { before: "It snows a lot", after: "winter.", ans: "in", it: "Nevica molto in inverno.", cat: "🗓️ TEMPO", icon: "❄️", tip: "Stagioni → IN" },
+                { before: "He was born", after: "2008.", ans: "in", it: "È nato nel 2008.", cat: "🗓️ TEMPO", icon: "👶", tip: "Anni → IN" },
+                { before: "I drink coffee", after: "the morning.", ans: "in", it: "Bevo caffè al mattino.", cat: "🗓️ TEMPO", icon: "☕", tip: "Parti del giorno → IN the morning" },
+                { before: "We watch TV", after: "the evening.", ans: "in", it: "Guardiamo la TV la sera.", cat: "🗓️ TEMPO", icon: "📺", tip: "Parti del giorno → IN the evening" },
+                { before: "Flowers bloom", after: "spring.", ans: "in", it: "I fiori sbocciano in primavera.", cat: "🗓️ TEMPO", icon: "🌸", tip: "Stagioni → IN" },
+                { before: "The bus arrives", after: "ten minutes.", ans: "in", it: "L'autobus arriva tra dieci minuti.", cat: "🗓️ TEMPO", icon: "🚌", tip: "Tempo futuro ('tra...') → IN" },
+                { before: "Humans landed on the Moon", after: "1969.", ans: "in", it: "L'uomo sbarcò sulla Luna nel 1969.", cat: "🗓️ TEMPO", icon: "🚀", tip: "Anni e secoli → IN" },
+
+                // PLACE — IN
+                { before: "I live", after: "Italy.", ans: "in", it: "Vivo in Italia.", cat: "🌍 LUOGO", icon: "🇮🇹", tip: "Paesi e nazioni → IN" },
+                { before: "Big Ben is", after: "London.", ans: "in", it: "Il Big Ben si trova a Londra.", cat: "🌍 LUOGO", icon: "🎡", tip: "Città → IN" },
+                { before: "The keys are", after: "my pocket.", ans: "in", it: "Le chiavi sono nella mia tasca.", cat: "📦 LUOGO", icon: "🔑", tip: "Dentro uno spazio chiuso → IN" },
+                { before: "There is cold milk", after: "the fridge.", ans: "in", it: "C'è latte freddo nel frigorifero.", cat: "📦 LUOGO", icon: "🥛", tip: "All'interno di qualcosa → IN" },
+                { before: "The kids are swimming", after: "the pool.", ans: "in", it: "I bambini stanno nuotando in piscina.", cat: "🏊 LUOGO", icon: "🏊", tip: "Dentro l'acqua → IN" },
+                { before: "She is sitting", after: "the car.", ans: "in", it: "È seduta in macchina.", cat: "🚗 LUOGO", icon: "🚗", tip: "Auto e taxi (spazio chiuso) → IN" },
+                { before: "I read an interesting article", after: "the newspaper.", ans: "in", it: "Ho letto un articolo interessante sul giornale.", cat: "📰 LUOGO", icon: "📰", tip: "Libri e giornali → IN" },
+                { before: "Paris is", after: "France.", ans: "in", it: "Parigi è in Francia.", cat: "🌍 LUOGO", icon: "🗼", tip: "Nazioni e regioni → IN" },
+                { before: "The dog is sleeping", after: "the garden.", ans: "in", it: "Il cane sta dormendo in giardino.", cat: "🌳 LUOGO", icon: "🐕", tip: "Spazi delimitati (garden/park) → IN" },
+
+                // PLACE — ON
+                { before: "The cat is sleeping", after: "the sofa.", ans: "on", it: "Il gatto sta dormendo sul divano.", cat: "🛋️ LUOGO", icon: "🐈", tip: "Sopra una superficie → ON" },
+                { before: "Your phone is", after: "the table.", ans: "on", it: "Il tuo telefono è sul tavolo.", cat: "📱 LUOGO", icon: "📱", tip: "Appoggiato su una superficie → ON" },
+                { before: "There is a nice painting", after: "the wall.", ans: "on", it: "C'è un bel dipinto sulla parete.", cat: "🖼️ LUOGO", icon: "🖼️", tip: "Attaccato a una parete → ON" },
+                { before: "I am", after: "the bus right now.", ans: "on", it: "Sono sull'autobus proprio ora.", cat: "🚌 LUOGO", icon: "🚌", tip: "Mezzi pubblici (bus, treno, aereo) → ON" },
+                { before: "My apartment is", after: "the third floor.", ans: "on", it: "Il mio appartamento è al terzo piano.", cat: "🏢 LUOGO", icon: "🏢", tip: "Piani di un edificio → ON" },
+                { before: "Turn left", after: "Oxford Street.", ans: "on", it: "Gira a sinistra su Oxford Street.", cat: "🛣️ LUOGO", icon: "🛣️", tip: "Vie e strade → ON" },
+                { before: "There is a spider", after: "the ceiling!", ans: "on", it: "C'è un ragno sul soffitto!", cat: "🕷️ LUOGO", icon: "🕷️", tip: "A contatto con una superficie → ON" },
+                { before: "We spent the day", after: "the beach.", ans: "on", it: "Abbiamo passato la giornata in spiaggia.", cat: "🏖️ LUOGO", icon: "🏖️", tip: "Superfici aperte (beach/island) → ON" },
+                { before: "He is riding", after: "his bicycle.", ans: "on", it: "Sta andando sulla sua bicicletta.", cat: "🚲 LUOGO", icon: "🚲", tip: "Bici, moto e cavalli → ON" },
+
+                // PLACE — AT
+                { before: "She is waiting", after: "the bus stop.", ans: "at", it: "Sta aspettando alla fermata dell'autobus.", cat: "📍 LUOGO", icon: "🚏", tip: "Punto preciso della città → AT" },
+                { before: "Someone is knocking", after: "the door.", ans: "at", it: "Qualcuno sta bussando alla porta.", cat: "🚪 LUOGO", icon: "🚪", tip: "Punto specifico (door/window) → AT" },
+                { before: "The students are", after: "school now.", ans: "at", it: "Gli studenti sono a scuola adesso.", cat: "🏫 LUOGO", icon: "🏫", tip: "Attività / luogo abituale → AT school" },
+                { before: "I stayed", after: "home yesterday.", ans: "at", it: "Sono rimasto a casa ieri.", cat: "🏠 LUOGO", icon: "🏠", tip: "Espressione fissa: at home" },
+                { before: "Let's meet", after: "the train station.", ans: "at", it: "Incontriamoci alla stazione dei treni.", cat: "🚉 LUOGO", icon: "🚉", tip: "Punto d'incontro specifico → AT" },
+                { before: "My dad is", after: "work until 6 PM.", ans: "at", it: "Mio papà è al lavoro fino alle 18.", cat: "💼 LUOGO", icon: "💼", tip: "Espressione fissa: at work" },
+                { before: "Write your name", after: "the top of the page.", ans: "at", it: "Scrivi il tuo nome in cima alla pagina.", cat: "📄 LUOGO", icon: "📄", tip: "Punto preciso (top/bottom) → AT" },
+                { before: "We had dinner", after: "a great restaurant.", ans: "at", it: "Abbiamo cenato in un ottimo ristorante.", cat: "🍕 LUOGO", icon: "🍕", tip: "Locali ed eventi → AT" },
+                { before: "Look at the man", after: "the traffic lights.", ans: "at", it: "Guarda l'uomo al semaforo.", cat: "🚦 LUOGO", icon: "🚦", tip: "Punto stradale preciso → AT" }
+            ];
+
+            const ROUND_DURATION_MS = 10000;
+            const NEXT_ROUND_DELAY_MS = 2200;
+
+            // Riferimenti DOM
+            const roundDisplayEl = document.getElementById('round-display');
+            const scoreDisplayEl = document.getElementById('score-display');
+            const streakDisplayEl = document.getElementById('streak-display');
+            const livesDisplayEl = document.getElementById('lives-display');
+            const roundTimerBar = document.getElementById('round-timer-bar');
+            const stimulusStage = document.getElementById('stimulus-stage');
+            const contextPillEl = document.getElementById('context-pill');
+            const stimulusEmojiEl = document.getElementById('stimulus-emoji');
+            const sentenceBannerBtn = document.getElementById('sentence-banner');
+            const displayedSentenceEl = document.getElementById('displayed-sentence');
+            const italianMeaningEl = document.getElementById('italian-meaning');
+
+            const btnIn = document.getElementById('btn-in');
+            const btnOn = document.getElementById('btn-on');
+            const btnAt = document.getElementById('btn-at');
+            const prepButtons = [btnIn, btnOn, btnAt];
+
+            const startOverlay = document.getElementById('start-overlay');
+            const lengthGrid = document.getElementById('length-grid');
+            const startGameBtn = document.getElementById('start-game-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const fullscreenIconEl = document.getElementById('fullscreen-icon');
+            const fullscreenLabelEl = document.getElementById('fullscreen-label');
+
+            const feedbackPopup = document.getElementById('feedback-popup');
+            const feedbackPopupCard = document.getElementById('feedback-popup-card');
+            const feedbackPopupIcon = document.getElementById('feedback-popup-icon');
+            const feedbackPopupTitle = document.getElementById('feedback-popup-title');
+            const feedbackPopupWord = document.getElementById('feedback-popup-word');
+            const feedbackPopupSub = document.getElementById('feedback-popup-sub');
+
+            const gameoverModal = document.getElementById('gameover-modal');
+            const gameoverCard = document.getElementById('gameover-card');
+            const gameoverIcon = document.getElementById('gameover-icon');
+            const gameoverTitle = document.getElementById('gameover-title');
+            const gameoverDesc = document.getElementById('gameover-desc');
+            const finalScoreEl = document.getElementById('final-score');
+            const finalCorrectEl = document.getElementById('final-correct');
+            const finalStreakEl = document.getElementById('final-streak');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const bgParticlesContainer = document.getElementById('bg-particles-container');
+
+            // Stato di gioco
+            let totalRounds = 15;
+            let roundDeck = [];
+            let currentRoundIndex = 0;
+            let currentQuestion = null;
+            let score = 0;
+            let lives = 3;
+            let correctCount = 0;
+            let streak = 0;
+            let maxStreak = 0;
+            let isRoundLocked = false;
+            let isFullscreenActive = false;
+
+            // Timer
+            let roundTimerInterval = null;
+            let roundStartTime = 0;
+            let timeRemainingRatio = 1;
+            let nextRoundTimeout = null;
+
+            // Audio & Sintesi Vocale
+            let audioContext = null;
+            let currentUtterance = null;
+            let currentFallbackAudio = null;
+            let speechFallbackTimer = null;
+            let feedbackPopupTimer = null;
+            let speechRequestId = 0;
+
+            function showFeedbackPopup(icon, title, sentence, tip = '', isWrong = false, duration = 1850) {
+                clearTimeout(feedbackPopupTimer);
+                feedbackPopupIcon.textContent = icon;
+                feedbackPopupTitle.textContent = title;
+                feedbackPopupWord.textContent = sentence;
+                feedbackPopupSub.textContent = tip;
+                feedbackPopupSub.style.display = tip ? 'block' : 'none';
+
+                if (isWrong) feedbackPopupCard.classList.add('wrong-style');
+                else feedbackPopupCard.classList.remove('wrong-style');
+
+                feedbackPopup.classList.add('active');
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        feedbackPopupCard.classList.add('show');
+                    });
+                });
+
+                feedbackPopupTimer = setTimeout(() => {
+                    feedbackPopupCard.classList.remove('show');
+                    setTimeout(() => {
+                        feedbackPopup.classList.remove('active');
+                    }, 220);
+                }, duration);
+            }
+
+            function unlockAudioEngine() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx && !audioContext) audioContext = new AudioCtx();
+                    if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+                } catch (e) {}
+
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.getVoices();
+                        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                    }
+                } catch (e) {}
+            }
+
+            function playSoundEffect(type) {
+                unlockAudioEngine();
+                if (!audioContext) return;
+
+                const triggerOscillators = () => {
+                    try {
+                        const now = audioContext.currentTime;
+                        const compressor = audioContext.createDynamicsCompressor();
+                        compressor.threshold.setValueAtTime(-16, now);
+                        compressor.knee.setValueAtTime(12, now);
+                        compressor.ratio.setValueAtTime(8, now);
+                        compressor.attack.setValueAtTime(0.003, now);
+                        compressor.release.setValueAtTime(0.15, now);
+                        compressor.connect(audioContext.destination);
+
+                        if (type === 'wrong') {
+                            const freqs = [220, 165];
+                            freqs.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.15;
+                                const duration = 0.18;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'sawtooth';
+                                osc2.type = 'square';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 0.5, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.45, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        } else if (type === 'correct') {
+                            const notes = [523.25, 659.25, 783.99, 1046.50];
+                            notes.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.07;
+                                const duration = idx === notes.length - 1 ? 0.35 : 0.2;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'triangle';
+                                osc2.type = 'sine';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.5, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        }
+                    } catch (e) {}
+                };
+
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume().then(triggerOscillators).catch(() => {});
+                } else {
+                    triggerOscillators();
+                }
+            }
+
+            function stopAllSpeech() {
+                speechRequestId++;
+                clearTimeout(speechFallbackTimer);
+                speechFallbackTimer = null;
+
+                try {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (e) {}
+                currentUtterance = null;
+
+                if (currentFallbackAudio) {
+                    try {
+                        currentFallbackAudio.onplay = null;
+                        currentFallbackAudio.onended = null;
+                        currentFallbackAudio.onerror = null;
+                        currentFallbackAudio.pause();
+                        currentFallbackAudio.src = '';
+                    } catch (e) {}
+                    currentFallbackAudio = null;
+                }
+            }
+
+            function getPreferredEnglishVoice() {
+                if (!('speechSynthesis' in window)) return null;
+                const voices = window.speechSynthesis.getVoices() || [];
+                return (
+                    voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))) ||
+                    voices.find(v => v.lang === 'en-GB' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Daniel'))) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-')) ||
+                    null
+                );
+            }
+
+            function playFallbackTTS(text, reqId = speechRequestId) {
+                if (reqId !== speechRequestId) return;
+                if (!navigator.onLine) return;
+                try {
+                    const encoded = encodeURIComponent(text);
+                    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encoded}`;
+                    const audio = new Audio(ttsUrl);
+                    currentFallbackAudio = audio;
+
+                    audio.onended = () => {
+                        if (currentFallbackAudio === audio) currentFallbackAudio = null;
+                    };
+
+                    const p = audio.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => {});
+                    }
+                } catch (err) {}
+            }
+
+            function speakPhrase(text, rate = 0.94) {
+                if (!text) return;
+                unlockAudioEngine();
+                stopAllSpeech();
+                const reqId = speechRequestId;
+
+                if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+                    try {
+                        let speechStarted = false;
+                        let fallbackTriggered = false;
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        currentUtterance = utterance;
+
+                        const englishVoice = getPreferredEnglishVoice();
+                        if (englishVoice) utterance.voice = englishVoice;
+                        utterance.lang = 'en-US';
+                        utterance.rate = rate;
+                        utterance.pitch = 1.04;
+                        utterance.volume = 1.0;
+
+                        utterance.onstart = () => {
+                            if (reqId !== speechRequestId || fallbackTriggered) {
+                                try { window.speechSynthesis.cancel(); } catch (e) {}
+                                return;
+                            }
+                            speechStarted = true;
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                        };
+
+                        utterance.onend = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId === speechRequestId) currentUtterance = null;
+                        };
+
+                        utterance.onerror = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId !== speechRequestId) return;
+                            if (!speechStarted && !fallbackTriggered) {
+                                fallbackTriggered = true;
+                                playFallbackTTS(text, reqId);
+                            }
+                        };
+
+                        setTimeout(() => {
+                            if (reqId !== speechRequestId || fallbackTriggered) return;
+                            try {
+                                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                                window.speechSynthesis.speak(utterance);
+                            } catch (e) {
+                                if (!fallbackTriggered) {
+                                    fallbackTriggered = true;
+                                    playFallbackTTS(text, reqId);
+                                }
+                            }
+                        }, 30);
+
+                        speechFallbackTimer = setTimeout(() => {
+                            if (reqId !== speechRequestId || speechStarted || fallbackTriggered) return;
+                            fallbackTriggered = true;
+                            try { window.speechSynthesis.cancel(); } catch (e) {}
+                            currentUtterance = null;
+                            playFallbackTTS(text, reqId);
+                        }, 900);
+
+                        return;
+                    } catch (err) {}
+                }
+
+                playFallbackTTS(text, reqId);
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+
+            // Fullscreen
+            function applyFullscreenUI(active) {
+                isFullscreenActive = active;
+                if (active) {
+                    document.body.classList.add('is-fullscreen');
+                    fullscreenIconEl.textContent = '🡼';
+                    fullscreenLabelEl.textContent = 'Esci';
+                    fullscreenBtn.classList.remove('btn-mint');
+                    fullscreenBtn.classList.add('btn-amber');
+                } else {
+                    document.body.classList.remove('is-fullscreen');
+                    fullscreenIconEl.textContent = '⛶';
+                    fullscreenLabelEl.textContent = 'Schermo Intero';
+                    fullscreenBtn.classList.remove('btn-amber');
+                    fullscreenBtn.classList.add('btn-mint');
+                }
+            }
+
+            function getNativeFullscreenElement() {
+                return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+            }
+
+            async function toggleFullscreen() {
+                unlockAudioEngine();
+                const nativeFsEl = getNativeFullscreenElement();
+                if (isFullscreenActive || nativeFsEl) {
+                    if (nativeFsEl) {
+                        try {
+                            if (document.exitFullscreen) await document.exitFullscreen();
+                            else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                        } catch (e) {}
+                    }
+                    applyFullscreenUI(false);
+                    return;
+                }
+                const rootEl = document.documentElement;
+                const requestFs = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen || rootEl.mozRequestFullScreen || rootEl.msRequestFullscreen;
+                if (requestFs) {
+                    try {
+                        await requestFs.call(rootEl);
+                        applyFullscreenUI(true);
+                        return;
+                    } catch (err) {
+                        applyFullscreenUI(true);
+                        return;
+                    }
+                }
+                applyFullscreenUI(true);
+            }
+
+            ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evtName => {
+                document.addEventListener(evtName, () => {
+                    const nativeFsEl = getNativeFullscreenElement();
+                    if (!nativeFsEl && isFullscreenActive) applyFullscreenUI(false);
+                    else if (nativeFsEl && !isFullscreenActive) applyFullscreenUI(true);
+                });
+            });
+
+            // Utilità
+            function shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            function createBackgroundParticles() {
+                bgParticlesContainer.innerHTML = '';
+                const symbols = ['IN', 'ON', 'AT', '★'];
+                for (let i = 0; i < 18; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'bg-particle';
+                    el.textContent = symbols[i % symbols.length];
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.fontSize = `${Math.random() * 13 + 10}px`;
+                    el.style.animationDuration = `${Math.random() * 10 + 9}s`;
+                    el.style.animationDelay = `${Math.random() * 6}s`;
+                    bgParticlesContainer.appendChild(el);
+                }
+            }
+
+            function updateHUD() {
+                roundDisplayEl.textContent = `${Math.min(currentRoundIndex + 1, totalRounds)} / ${totalRounds}`;
+                scoreDisplayEl.textContent = score;
+                streakDisplayEl.textContent = `${streak} 🔥`;
+                livesDisplayEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+            }
+
+            function stopRoundTimer() {
+                clearInterval(roundTimerInterval);
+                roundTimerInterval = null;
+            }
+
+            function startRoundTimer() {
+                stopRoundTimer();
+                roundStartTime = Date.now();
+                timeRemainingRatio = 1;
+                roundTimerBar.style.width = '100%';
+                roundTimerBar.classList.remove('warning', 'danger');
+
+                roundTimerInterval = setInterval(() => {
+                    if (isRoundLocked) return;
+                    const elapsed = Date.now() - roundStartTime;
+                    timeRemainingRatio = Math.max(0, 1 - elapsed / ROUND_DURATION_MS);
+                    roundTimerBar.style.width = `${timeRemainingRatio * 100}%`;
+
+                    if (timeRemainingRatio < 0.3) {
+                        roundTimerBar.classList.remove('warning');
+                        roundTimerBar.classList.add('danger');
+                    } else if (timeRemainingRatio < 0.6) {
+                        roundTimerBar.classList.add('warning');
+                    }
+
+                    if (timeRemainingRatio <= 0) {
+                        handleRoundTimeout();
+                    }
+                }, 40);
+            }
+
+            function resetButtons() {
+                prepButtons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('prep-correct', 'prep-wrong');
+                });
+            }
+
+            function lockButtons() {
+                prepButtons.forEach(btn => btn.disabled = true);
+            }
+
+            function getFullSentenceText(q) {
+                return `${q.before} ${q.ans} ${q.after}`;
+            }
+
+            function renderSentence(q, revealAnswer = false) {
+                if (revealAnswer) {
+                    displayedSentenceEl.innerHTML = `${q.before} <span class="blank-slot filled-ok">${q.ans}</span> ${q.after}`;
+                } else {
+                    displayedSentenceEl.innerHTML = `${q.before} <span class="blank-slot">___</span> ${q.after}`;
+                }
+            }
+
+            function handlePrepChoice(chosenPrep) {
+                if (isRoundLocked) return;
+                isRoundLocked = true;
+                stopRoundTimer();
+                lockButtons();
+
+                const q = currentQuestion;
+                const fullSentence = getFullSentenceText(q);
+                renderSentence(q, true);
+
+                prepButtons.forEach(btn => {
+                    if (btn.dataset.prep === q.ans) btn.classList.add('prep-correct');
+                    else if (btn.dataset.prep === chosenPrep) btn.classList.add('prep-wrong');
+                });
+
+                if (chosenPrep === q.ans) {
+                    const speedBonus = Math.round(timeRemainingRatio * 50);
+                    const streakBonus = streak * 10;
+                    const pointsEarned = 100 + speedBonus + streakBonus;
+
+                    score += pointsEarned;
+                    correctCount++;
+                    streak++;
+                    if (streak > maxStreak) maxStreak = streak;
+                    updateHUD();
+
+                    stimulusStage.classList.add('correct-flash');
+                    playSoundEffect('correct');
+                    showFeedbackPopup(q.icon, `Correct! +${pointsEarned}`, fullSentence, q.tip, false, 1850);
+                    speakPhrase(fullSentence, 0.94);
+
+                    clearTimeout(nextRoundTimeout);
+                    nextRoundTimeout = setTimeout(() => {
+                        currentRoundIndex++;
+                        loadNextRound();
+                    }, NEXT_ROUND_DELAY_MS);
+                } else {
+                    lives--;
+                    streak = 0;
+                    updateHUD();
+
+                    stimulusStage.classList.add('wrong-flash');
+                    playSoundEffect('wrong');
+                    showFeedbackPopup('❌', `Era "${q.ans.toUpperCase()}"!`, fullSentence, q.tip, true, 2100);
+                    speakPhrase(fullSentence, 0.92);
+
+                    clearTimeout(nextRoundTimeout);
+                    nextRoundTimeout = setTimeout(() => {
+                        currentRoundIndex++;
+                        loadNextRound();
+                    }, NEXT_ROUND_DELAY_MS + 300);
+                }
+            }
+
+            function handleRoundTimeout() {
+                if (isRoundLocked) return;
+                isRoundLocked = true;
+                stopRoundTimer();
+                lockButtons();
+
+                const q = currentQuestion;
+                const fullSentence = getFullSentenceText(q);
+                renderSentence(q, true);
+
+                prepButtons.forEach(btn => {
+                    if (btn.dataset.prep === q.ans) btn.classList.add('prep-correct');
+                });
+
+                lives--;
+                streak = 0;
+                updateHUD();
+
+                stimulusStage.classList.add('wrong-flash');
+                playSoundEffect('wrong');
+                showFeedbackPopup('⏰', "Time's up!", fullSentence, q.tip, true, 2100);
+                speakPhrase(fullSentence, 0.92);
+
+                clearTimeout(nextRoundTimeout);
+                nextRoundTimeout = setTimeout(() => {
+                    currentRoundIndex++;
+                    loadNextRound();
+                }, NEXT_ROUND_DELAY_MS + 300);
+            }
+
+            function loadNextRound() {
+                if (lives <= 0 || currentRoundIndex >= totalRounds) {
+                    endGame();
+                    return;
+                }
+
+                isRoundLocked = false;
+                resetButtons();
+                stimulusStage.classList.remove('correct-flash', 'wrong-flash');
+
+                currentQuestion = roundDeck[currentRoundIndex];
+                updateHUD();
+
+                contextPillEl.textContent = currentQuestion.cat;
+                stimulusEmojiEl.textContent = currentQuestion.icon;
+                italianMeaningEl.textContent = currentQuestion.it;
+                renderSentence(currentQuestion, false);
+
+                // Pronuncia la frase facendo una leggera pausa al posto dello spazio vuoto
+                speakPhrase(`${currentQuestion.before} ... ${currentQuestion.after}`, 0.94);
+                startRoundTimer();
+            }
+
+            function endGame() {
+                stopRoundTimer();
+                stopAllSpeech();
+                clearTimeout(nextRoundTimeout);
+
+                finalScoreEl.textContent = score;
+                finalCorrectEl.textContent = `${correctCount} / ${totalRounds}`;
+                finalStreakEl.textContent = `${maxStreak} 🔥`;
+
+                if (lives <= 0) {
+                    gameoverIcon.textContent = '🎯';
+                    gameoverTitle.textContent = 'Game Over!';
+                    gameoverDesc.textContent = 'Hai esaurito le vite. Riprova per non sbagliare più IN, ON e AT!';
+                } else {
+                    gameoverIcon.textContent = '🏆';
+                    gameoverTitle.textContent = 'Preposition Pro!';
+                    gameoverDesc.textContent = `Hai completato tutte le ${totalRounds} frasi!`;
+                    speakPhrase('Awesome job! You mastered IN, ON, and AT!', 0.96);
+                }
+
+                gameoverModal.classList.add('active');
+                requestAnimationFrame(() => gameoverCard.classList.add('show'));
+            }
+
+            function hideGameoverModal() {
+                gameoverCard.classList.remove('show');
+                setTimeout(() => {
+                    gameoverModal.classList.remove('active');
+                }, 200);
+            }
+
+            function startNewGame() {
+                unlockAudioEngine();
+                stopAllSpeech();
+                stopRoundTimer();
+                clearTimeout(nextRoundTimeout);
+                hideGameoverModal();
+                startOverlay.classList.add('hidden');
+
+                roundDeck = shuffleArray(QUESTIONS).slice(0, totalRounds);
+                currentRoundIndex = 0;
+                score = 0;
+                lives = 3;
+                correctCount = 0;
+                streak = 0;
+                maxStreak = 0;
+
+                updateHUD();
+                loadNextRound();
+            }
+
+            // Selezione numero di frasi nella schermata iniziale
+            lengthGrid.querySelectorAll('.length-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    lengthGrid.querySelectorAll('.length-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    totalRounds = parseInt(card.dataset.rounds, 10);
+                    startGameBtn.textContent = `Inizia con ${totalRounds} Frasi 🚀`;
+                });
+            });
+
+            // Scorciatoie da tastiera (1 / I = IN, 2 / O = ON, 3 / A = AT)
+            document.addEventListener('keydown', (e) => {
+                if (!startOverlay.classList.contains('hidden') || gameoverModal.classList.contains('active') || isRoundLocked) return;
+                const key = e.key.toLowerCase();
+                if (key === '1' || key === 'i') {
+                    e.preventDefault();
+                    handlePrepChoice('in');
+                } else if (key === '2' || key === 'o') {
+                    e.preventDefault();
+                    handlePrepChoice('on');
+                } else if (key === '3' || key === 'a') {
+                    e.preventDefault();
+                    handlePrepChoice('at');
+                }
+            });
+
+            // Event Listeners
+            startGameBtn.addEventListener('click', startNewGame);
+            restartBtn.addEventListener('click', startNewGame);
+            playAgainBtn.addEventListener('click', startNewGame);
+
+            prepButtons.forEach(btn => {
+                btn.addEventListener('click', () => handlePrepChoice(btn.dataset.prep));
+            });
+
+            sentenceBannerBtn.addEventListener('click', () => {
+                if (!currentQuestion) return;
+                if (isRoundLocked) speakPhrase(getFullSentenceText(currentQuestion), 0.94);
+                else speakPhrase(`${currentQuestion.before} ... ${currentQuestion.after}`, 0.94);
+            });
+
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+            createBackgroundParticles();
+        });
+    </script>
+<script data-goatcounter="https://strangeguygames.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

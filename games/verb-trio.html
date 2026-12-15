@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verb Trio | ParolòMiniGames</title>
+    <link rel="icon" href="../ico.svg" type="image/svg+xml">
+    <style>
+        /* Reset e Variabili Immagine Coordinata ParolòMiniGames */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --brand-purple: #4b39ef;
+            --brand-purple-dark: #3524c7;
+            --brand-purple-light: #ebe8ff;
+            --brand-orange: #ffa71a;
+            --brand-orange-dark: #d98200;
+            --brand-navy: #1d174c;
+            --brand-coral: #f45d7e;
+            --brand-cyan: #0ea5e9;
+            --brand-mint: #10b981;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            max-width: 100vw;
+            max-height: 100dvh;
+            overflow: hidden !important;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(145deg, #4b39ef 0%, #2f229e 52%, #1d174c 100%);
+            color: var(--brand-navy);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.45rem 0.65rem;
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            body { padding: 0.6rem 1rem; }
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Intestazione con Marchio, Logotipo e Controlli */
+        #game-header {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 74rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border-radius: 1.15rem;
+            box-shadow: 0 6px 0 rgba(29, 23, 76, 0.35);
+            border: 2.5px solid var(--brand-purple-light);
+            padding: 0.45rem 0.85rem;
+            margin-bottom: 0.45rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+        }
+
+        @media (min-width: 1024px) {
+            #game-header {
+                flex-direction: row;
+                padding: 0.45rem 1rem;
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .brand-marchio {
+            height: 4rem;
+            width: auto;
+            max-width: 5rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .brand-logotipo {
+            height: 3.5rem;
+            width: auto;
+            max-width: 20rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .game-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #d4ceff;
+            font-size: 0.82rem;
+            font-weight: 900;
+            padding: 0.32rem 0.75rem;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
+        }
+
+        /* Controlli e Statistiche */
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 0.45rem 0.72rem;
+            border-radius: 0.8rem;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 0 rgba(29, 23, 76, 0.16);
+            cursor: pointer;
+            transition: transform 0.14s, background-color 0.14s, box-shadow 0.14s;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(29, 23, 76, 0.16);
+        }
+
+        .btn-home {
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border-color: #c8c1ff;
+        }
+        .btn-home:hover { background: #dcd6ff; }
+
+        .btn-amber {
+            background: #fff3db;
+            color: #9a5800;
+            border-color: var(--brand-orange);
+        }
+        .btn-amber:hover { background: #ffe5b3; }
+
+        .btn-mint {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #34d399;
+        }
+        .btn-mint:hover { background: #a7f3d0; }
+
+        .btn-primary {
+            background: var(--brand-orange);
+            color: var(--brand-navy);
+            border-color: #e08b00;
+            padding: 0.48rem 0.85rem;
+        }
+        .btn-primary:hover { background: #ffb53d; }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #f6f5ff;
+            padding: 0.4rem 0.65rem;
+            border-radius: 0.8rem;
+            border: 2px solid #e0dcff;
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--brand-purple);
+        }
+
+        .stat-value {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-value.green { color: #059669; }
+        .stat-value.amber { color: var(--brand-orange-dark); }
+
+        /* Area Principale Verb Trio */
+        #game-main {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 74rem;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .blitz-arena {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            border: 3px solid var(--brand-orange);
+            box-shadow: 0 10px 0 rgba(29, 23, 76, 0.45);
+            padding: 0.65rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        /* Barra del tempo */
+        .timer-track {
+            width: 100%;
+            height: 0.68rem;
+            background: var(--brand-purple-light);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1.5px solid #d4ceff;
+            flex-shrink: 0;
+        }
+
+        #round-timer-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-mint), var(--brand-cyan));
+            border-radius: 999px;
+            transition: width 0.08s linear, background-color 0.2s;
+        }
+        #round-timer-bar.warning { background: linear-gradient(90deg, var(--brand-orange), #fbbf24); }
+        #round-timer-bar.danger { background: linear-gradient(90deg, var(--brand-coral), #ef4444); }
+
+        /* Carta Centrale Verbo + Trio */
+        .stimulus-stage {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            max-width: 48rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            background: linear-gradient(180deg, #f8f7ff 0%, #ebe8ff 100%);
+            border: 2.5px solid #d4ceff;
+            border-radius: 1.35rem;
+            padding: 0.55rem 1rem;
+            box-shadow: inset 0 2px 6px rgba(29, 23, 76, 0.05);
+            transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+        }
+
+        .stimulus-stage.correct-flash {
+            border-color: var(--brand-mint);
+            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            transform: scale(1.015);
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .stimulus-stage.wrong-flash {
+            border-color: var(--brand-coral);
+            background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+            animation: wrongShake 0.4s ease-in-out;
+        }
+
+        .verb-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .stimulus-emoji {
+            font-size: clamp(2.2rem, 6vh, 3.2rem);
+            line-height: 1;
+            filter: drop-shadow(0 4px 8px rgba(29, 23, 76, 0.16));
+            user-select: none;
+        }
+
+        .word-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #ffffff;
+            border: 2.5px solid var(--brand-purple);
+            border-bottom-width: 4.5px;
+            border-radius: 1.05rem;
+            padding: 0.35rem 1rem;
+            box-shadow: 0 5px 14px -3px rgba(75, 57, 239, 0.25);
+            cursor: pointer;
+            transition: transform 0.14s, background-color 0.14s;
+            font-family: inherit;
+        }
+        .word-banner:hover {
+            transform: scale(1.03);
+            background: var(--brand-purple-light);
+        }
+        .word-banner:active { transform: scale(0.97); }
+
+        #displayed-word {
+            font-size: clamp(1.2rem, 3.2vh, 1.8rem);
+            font-weight: 900;
+            color: var(--brand-navy);
+            letter-spacing: 0.02em;
+        }
+
+        .listen-mini-icon {
+            font-size: 1.15rem;
+        }
+
+        .italian-meaning {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #4b5563;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 0.15rem 0.8rem;
+            border-radius: 999px;
+            border: 1.5px solid #dcd8ff;
+        }
+
+        /* 3 Colonne del Paradigma (Trio) */
+        .trio-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.55rem;
+            width: 100%;
+            margin-top: 0.15rem;
+        }
+
+        .trio-slot {
+            background: #ffffff;
+            border: 2.5px dashed #c7bfff;
+            border-radius: 1rem;
+            padding: 0.45rem 0.4rem;
+            text-align: center;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .trio-slot.base-fixed {
+            border-style: solid;
+            border-color: #c7bfff;
+            background: #f6f5ff;
+        }
+
+        .trio-slot.active-target {
+            border-style: solid;
+            border-color: var(--brand-orange);
+            background: #fffbeb;
+            box-shadow: 0 3px 0 var(--brand-orange);
+        }
+
+        .trio-slot.completed {
+            border-style: solid;
+            border-color: var(--brand-mint);
+            background: #ecfdf5;
+            box-shadow: 0 3px 0 #059669;
+        }
+
+        .trio-slot-label {
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--brand-purple);
+            margin-bottom: 0.1rem;
+        }
+        .trio-slot.active-target .trio-slot-label { color: var(--brand-orange-dark); }
+        .trio-slot.completed .trio-slot-label { color: #059669; }
+
+        .trio-slot-value {
+            font-size: clamp(0.95rem, 2.4vh, 1.3rem);
+            font-weight: 900;
+            color: var(--brand-navy);
+            min-height: 1.45rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Doppia Colonna di Scelta Simultanea (Past Simple + Past Participle) */
+        .dual-choices-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 48rem;
+            flex-shrink: 0;
+        }
+
+        .col-choices-box {
+            background: #f8f7ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 1.15rem;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .col-choices-box.col-done {
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+        }
+
+        .col-choices-title {
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-align: center;
+            color: var(--brand-purple);
+        }
+        .col-choices-box.col-done .col-choices-title {
+            color: #059669;
+        }
+
+        .col-buttons-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.4rem;
+        }
+
+        .btn-choice {
+            background: #ffffff;
+            border: 2px solid #c7bfff;
+            border-bottom: 4px solid var(--brand-purple);
+            border-radius: 0.85rem;
+            padding: 0.48rem 0.6rem;
+            font-size: clamp(0.92rem, 2.2vh, 1.18rem);
+            font-weight: 900;
+            color: var(--brand-navy);
+            cursor: pointer;
+            transition: background-color 0.1s, border-color 0.1s;
+            font-family: inherit;
+            user-select: none;
+        }
+
+        .btn-choice:hover:not(:disabled) {
+            background: var(--brand-purple-light);
+            border-color: var(--brand-purple);
+        }
+
+        .btn-choice:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn-choice:disabled {
+            cursor: default;
+        }
+
+        .btn-choice.choice-correct {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #065f46;
+            border-bottom-color: #064e3b;
+            color: #ffffff;
+        }
+
+        .btn-choice.choice-wrong {
+            background: linear-gradient(135deg, #f45d7e, #e11d48);
+            border-color: #9f1239;
+            border-bottom-color: #881337;
+            color: #ffffff;
+            opacity: 0.85;
+        }
+
+        /* Pop-up Risposta */
+        #feedback-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            pointer-events: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        #feedback-popup.active {
+            display: flex !important;
+        }
+
+        #feedback-popup-card {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            padding: 1.35rem 2rem;
+            border-radius: 1.6rem;
+            box-shadow: 0 25px 60px -10px rgba(0,0,0,0.65);
+            border: 4px solid var(--brand-orange);
+            text-align: center;
+            max-width: 92vw;
+            transform: scale(0.75);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s;
+        }
+        #feedback-popup-card.wrong-style {
+            background: linear-gradient(135deg, #f45d7e, #be123c);
+            border-color: #fecdd3;
+        }
+        #feedback-popup-card.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+        #feedback-popup-icon { font-size: 3rem; margin-bottom: 0.15rem; }
+        #feedback-popup-title { font-size: 1.65rem; font-weight: 900; color: #ffdf9e; }
+        #feedback-popup-word {
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin-top: 0.35rem;
+            background: rgba(29, 23, 76, 0.38);
+            padding: 0.35rem 1.15rem;
+            border-radius: 999px;
+            display: inline-block;
+            letter-spacing: 0.02em;
+        }
+        #feedback-popup-sub {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 0.4rem;
+            color: #ecfdf5;
+            opacity: 0.92;
+        }
+
+        /* Schermata Iniziale */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(29, 23, 76, 0.88);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+        }
+
+        .start-card {
+            background: #ffffff;
+            border-radius: 1.65rem;
+            max-width: 35rem;
+            width: 100%;
+            padding: 1.45rem;
+            text-align: center;
+            border: 3.5px solid var(--brand-orange);
+            box-shadow: 0 12px 0 rgba(29, 23, 76, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            max-height: 95dvh;
+            overflow-y: auto;
+        }
+
+        .start-top-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .start-marchio {
+            height: 3.2rem;
+            width: auto;
+        }
+
+        .start-logotipo {
+            height: 2.3rem;
+            width: auto;
+        }
+
+        .start-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            font-weight: 900;
+            font-size: 0.75rem;
+            padding: 0.28rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 0.35rem;
+            border: 1.5px solid #c7bfff;
+        }
+
+        .start-title {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            margin-bottom: 0.3rem;
+        }
+
+        .start-desc {
+            color: #4b5563;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            margin-bottom: 0.9rem;
+        }
+
+        .example-trio-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.45rem;
+            background: #f6f5ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 1rem;
+            padding: 0.65rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .example-col-tag {
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--brand-purple);
+        }
+
+        .example-col-val {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            margin-top: 0.15rem;
+        }
+
+        .length-label {
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--brand-purple);
+            margin-bottom: 0.45rem;
+            text-align: left;
+        }
+
+        .length-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .length-card {
+            background: #f8f7ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 0.95rem;
+            padding: 0.55rem 0.4rem;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 3px 0 #e0dcff;
+            transition: transform 0.14s, border-color 0.14s, background-color 0.14s;
+        }
+
+        .length-card:hover {
+            border-color: var(--brand-purple);
+            background: var(--brand-purple-light);
+        }
+
+        .length-card.selected {
+            background: linear-gradient(180deg, #fff7e6 0%, #ffe6b3 100%);
+            border-color: var(--brand-orange);
+            box-shadow: 0 4px 0 var(--brand-orange-dark);
+            transform: scale(1.02);
+        }
+
+        .length-num {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+        }
+
+        .length-sub {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .rules-list {
+            text-align: left;
+            background: #f8f7ff;
+            border: 1.5px solid #dcd8ff;
+            border-radius: 0.95rem;
+            padding: 0.65rem 0.85rem;
+            margin-bottom: 0.95rem;
+            font-size: 0.79rem;
+            color: #374151;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .start-actions-row {
+            display: flex;
+            gap: 0.55rem;
+            align-items: stretch;
+        }
+
+        .btn-back-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #c7bfff;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 0.85rem 1rem;
+            border-radius: 0.95rem;
+            box-shadow: 0 5px 0 #c7bfff;
+            transition: transform 0.14s, background-color 0.14s;
+        }
+        .btn-back-home:hover { background: #dcd6ff; }
+        .btn-back-home:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c7bfff;
+        }
+
+        .btn-start-game {
+            flex: 1;
+            background: linear-gradient(135deg, #4b39ef, #6554ff);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 0.85rem 1.25rem;
+            border-radius: 0.95rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--brand-purple-dark);
+            transition: transform 0.14s, filter 0.14s;
+            font-family: inherit;
+        }
+        .btn-start-game:hover { filter: brightness(1.08); }
+        .btn-start-game:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--brand-purple-dark);
+        }
+
+        /* Modale Fine Partita */
+        #gameover-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(29, 23, 76, 0.78);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        #gameover-modal.active {
+            display: flex !important;
+        }
+
+        #gameover-card {
+            background: white;
+            border-radius: 1.65rem;
+            box-shadow: 0 10px 0 var(--brand-purple), 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            max-width: 28rem;
+            width: 100%;
+            padding: 1.6rem;
+            text-align: center;
+            border: 3.5px solid var(--brand-orange);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: transform 0.25s, opacity 0.25s;
+        }
+        #gameover-card.show { transform: scale(1); opacity: 1; }
+
+        .gameover-icon {
+            width: 4rem;
+            height: 4rem;
+            background: var(--brand-purple-light);
+            border-radius: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin: 0 auto 0.75rem;
+            border: 2px solid #c7bfff;
+        }
+
+        .gameover-title { font-size: 1.7rem; font-weight: 900; color: var(--brand-navy); margin-bottom: 0.35rem; }
+        .gameover-desc { color: #4b5563; font-size: 0.9rem; margin-bottom: 1rem; }
+
+        .gameover-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+            background: #f6f5ff;
+            padding: 0.85rem;
+            border-radius: 1.1rem;
+            margin-bottom: 1.1rem;
+            border: 2px solid #e0dcff;
+        }
+
+        /* Particelle decorative sullo sfondo */
+        @keyframes floatBg {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.28; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.06; }
+        }
+        .bg-particle {
+            position: fixed;
+            top: -10vh;
+            color: var(--brand-orange);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBg linear infinite;
+            font-weight: 800;
+        }
+
+        /* Modalità Schermo Intero */
+        body.is-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            z-index: 9999 !important;
+            padding: 0.4rem 0.65rem !important;
+            overflow: hidden !important;
+        }
+        body.is-fullscreen #game-header {
+            max-width: 100% !important;
+            margin-bottom: 0.35rem !important;
+            padding: 0.35rem 0.75rem !important;
+        }
+        body.is-fullscreen #game-main { max-width: 100% !important; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-particles-container" aria-hidden="true"></div>
+
+    <!-- Header del Gioco con Marchio, Logotipo e Tasto Home -->
+    <header id="game-header">
+        <div class="header-left">
+            <a href="../index.html" class="brand" aria-label="Torna alla Home di ParolòMiniGames">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="Mascotte ParolòMiniGames" class="brand-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="ParolòMiniGames" class="brand-logotipo">
+            </a>
+            <span class="game-pill">📚 Verb Trio</span>
+        </div>
+
+        <div class="controls-group">
+            <a href="../index.html" class="btn btn-home" title="Torna alla pagina principale">
+                <span>🏠</span><span>Home</span>
+            </a>
+            <button id="fullscreen-btn" type="button" class="btn btn-mint" title="Schermo intero">
+                <span id="fullscreen-icon">⛶</span><span id="fullscreen-label">Schermo Intero</span>
+            </button>
+
+            <div class="stat-box">
+                <span class="stat-label">Verbo:</span>
+                <span id="round-display" class="stat-value">1 / 15</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Punti:</span>
+                <span id="score-display" class="stat-value green">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Streak:</span>
+                <span id="streak-display" class="stat-value amber">0 🔥</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Vite:</span>
+                <span id="lives-display" class="stat-value">❤️❤️❤️</span>
+            </div>
+
+            <button id="restart-btn" type="button" class="btn btn-primary">Ricomincia</button>
+        </div>
+    </header>
+
+    <div id="feedback-popup" role="status" aria-live="polite">
+        <div id="feedback-popup-card">
+            <div id="feedback-popup-icon">🏆</div>
+            <div id="feedback-popup-title">Trio Completato!</div>
+            <div id="feedback-popup-word">go — went — gone</div>
+            <div id="feedback-popup-sub">Ripeti ad alta voce! 🗣️</div>
+        </div>
+    </div>
+
+    <main id="game-main">
+        <section class="blitz-arena" aria-label="Area sfida Verbi Irregolari">
+            <div class="timer-track" aria-hidden="true">
+                <div id="round-timer-bar" style="width: 100%;"></div>
+            </div>
+
+            <div id="stimulus-stage" class="stimulus-stage">
+                <div class="verb-header-row">
+                    <div id="stimulus-emoji" class="stimulus-emoji" aria-hidden="true">🏃</div>
+                    <button id="word-banner" type="button" class="word-banner" title="Clicca per ascoltare la pronuncia">
+                        <span class="listen-mini-icon">🔊</span>
+                        <span id="displayed-word">to go</span>
+                    </button>
+                </div>
+
+                <div id="italian-meaning" class="italian-meaning">andare</div>
+
+                <div class="trio-columns">
+                    <div class="trio-slot base-fixed">
+                        <div class="trio-slot-label">1. Base Form</div>
+                        <div class="trio-slot-value" id="slot-base">go</div>
+                    </div>
+                    <div class="trio-slot active-target" id="slot-past-box">
+                        <div class="trio-slot-label">2. Past Simple</div>
+                        <div class="trio-slot-value" id="slot-past">?</div>
+                    </div>
+                    <div class="trio-slot active-target" id="slot-part-box">
+                        <div class="trio-slot-label">3. Past Participle</div>
+                        <div class="trio-slot-value" id="slot-part">?</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entrambe le colonne subito selezionabili nell'ordine che preferisci -->
+            <div class="dual-choices-wrap">
+                <div class="col-choices-box" id="past-col-box">
+                    <div class="col-choices-title">2ª Colonna: Past Simple</div>
+                    <div class="col-buttons-list" id="past-choices-list"></div>
+                </div>
+                <div class="col-choices-box" id="part-col-box">
+                    <div class="col-choices-title">3ª Colonna: Past Participle</div>
+                    <div class="col-buttons-list" id="part-choices-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Schermata Iniziale -->
+    <div id="start-overlay">
+        <div class="start-card">
+            <div class="start-top-brand">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="" aria-hidden="true" class="start-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="ParolòMiniGames" class="start-logotipo">
+            </div>
+            <div class="start-badge">📚 70 IRREGULAR VERBS</div>
+            <h1 class="start-title">Verb Trio</h1>
+            <p class="start-desc">
+                Completa velocemente le tre colonne dei verbi irregolari! Scegli sia il <strong>Past Simple</strong> che il <strong>Past Participle</strong> senza attese, poi ascolta e ripeti il trio.
+            </p>
+
+            <div class="example-trio-box">
+                <div>
+                    <div class="example-col-tag">1. Base Form</div>
+                    <div class="example-col-val">GO</div>
+                </div>
+                <div>
+                    <div class="example-col-tag">2. Past Simple</div>
+                    <div class="example-col-val" style="color: var(--brand-orange-dark);">WENT</div>
+                </div>
+                <div>
+                    <div class="example-col-tag">3. Participle</div>
+                    <div class="example-col-val" style="color: #059669;">GONE</div>
+                </div>
+            </div>
+
+            <div class="length-label">Scegli quanti verbi affrontare:</div>
+            <div class="length-grid" id="length-grid">
+                <button type="button" class="length-card" data-rounds="10">
+                    <div class="length-num">10 Verbi</div>
+                    <div class="length-sub">Partita Rapida</div>
+                </button>
+                <button type="button" class="length-card selected" data-rounds="15">
+                    <div class="length-num">15 Verbi</div>
+                    <div class="length-sub">Sfida Standard</div>
+                </button>
+                <button type="button" class="length-card" data-rounds="25">
+                    <div class="length-num">25 Verbi</div>
+                    <div class="length-sub">Maratona</div>
+                </button>
+            </div>
+
+            <div class="rules-list">
+                <div>⚡ <strong>Scelta immediata:</strong> entrambe le colonne sono attive subito, cliccale in sequenza rapida senza pause!</div>
+                <div>🗣️ <strong>Ripeti il trio:</strong> completato il paradigma il gioco ti lascia il tempo per ripeterlo ad alta voce.</div>
+            </div>
+
+            <div class="start-actions-row">
+                <a href="../index.html" class="btn-back-home" title="Torna alla Home">🏠 Home</a>
+                <button id="start-game-btn" type="button" class="btn-start-game">Inizia con 15 Verbi 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Fine Partita -->
+    <div id="gameover-modal">
+        <div id="gameover-card">
+            <div id="gameover-icon" class="gameover-icon">📚</div>
+            <h2 id="gameover-title" class="gameover-title">Game Over!</h2>
+            <p id="gameover-desc" class="gameover-desc">Hai esaurito le vite. Riprova per memorizzare tutti i paradigmi!</p>
+            <div class="gameover-stats">
+                <div>
+                    <div class="stat-label">Punti</div>
+                    <div id="final-score" class="stat-value green" style="font-size: 1.2rem; margin-top: 2px;">0</div>
+                </div>
+                <div>
+                    <div class="stat-label">Completati</div>
+                    <div id="final-correct" class="stat-value" style="font-size: 1.2rem; margin-top: 2px;">0 / 15</div>
+                </div>
+                <div>
+                    <div class="stat-label">Max Streak</div>
+                    <div id="final-streak" class="stat-value amber" style="font-size: 1.2rem; margin-top: 2px;">0 🔥</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="../index.html" class="btn btn-home" style="flex: 0.8; justify-content: center; padding: 0.85rem;">🏠 Home</a>
+                <button id="play-again-btn" type="button" class="btn-start-game" style="flex: 1.5;">Gioca Ancora 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const VERBS = [
+                { base: 'be', past: 'was / were', part: 'been', it: 'essere', icon: '🌟', dPast: ['was', 'were', 'beed', 'been'], dPart: ['was', 'beed', 'being', 'went'] },
+                { base: 'become', past: 'became', part: 'become', it: 'diventare', icon: '🦋', dPast: ['become', 'becomed', 'becoming', 'came'], dPart: ['became', 'becomed', 'becomen', 'came'] },
+                { base: 'begin', past: 'began', part: 'begun', it: 'iniziare', icon: '🚦', dPast: ['begun', 'begined', 'begin', 'begon'], dPart: ['began', 'begined', 'begin', 'begon'] },
+                { base: 'bite', past: 'bit', part: 'bitten', it: 'mordere', icon: '🦷', dPast: ['bited', 'bitten', 'bate', 'bite'], dPart: ['bit', 'bited', 'bittened', 'bite'] },
+                { base: 'blow', past: 'blew', part: 'blown', it: 'soffiare', icon: '💨', dPast: ['blowed', 'blown', 'blewn', 'blow'], dPart: ['blew', 'blowed', 'blewn', 'blow'] },
+                { base: 'break', past: 'broke', part: 'broken', it: 'rompere', icon: '💔', dPast: ['breaked', 'broken', 'brake', 'broked'], dPart: ['broke', 'breaked', 'broked', 'break'] },
+                { base: 'bring', past: 'brought', part: 'brought', it: 'portare', icon: '🎁', dPast: ['bringed', 'brang', 'bought', 'brung'], dPart: ['bringed', 'brung', 'bought', 'brang'] },
+                { base: 'build', past: 'built', part: 'built', it: 'costruire', icon: '🏗️', dPast: ['builded', 'bild', 'bult', 'build'], dPart: ['builded', 'bilden', 'bult', 'build'] },
+                { base: 'buy', past: 'bought', part: 'bought', it: 'comprare', icon: '🛍️', dPast: ['buyed', 'brought', 'baught', 'buy'], dPart: ['buyed', 'brought', 'boughten', 'buy'] },
+                { base: 'catch', past: 'caught', part: 'caught', it: 'afferrare / prendere', icon: '🧤', dPast: ['catched', 'cought', 'taught', 'catch'], dPart: ['catched', 'cought', 'taught', 'catch'] },
+                { base: 'choose', past: 'chose', part: 'chosen', it: 'scegliere', icon: '🎯', dPast: ['choosed', 'chosen', 'chosed', 'chase'], dPart: ['chose', 'choosed', 'chosed', 'choose'] },
+                { base: 'come', past: 'came', part: 'come', it: 'venire', icon: '👋', dPast: ['comed', 'come', 'cam', 'coming'], dPart: ['came', 'comed', 'comen', 'cam'] },
+                { base: 'cost', past: 'cost', part: 'cost', it: 'costare', icon: '🏷️', dPast: ['costed', 'cast', 'costs', 'costen'], dPart: ['costed', 'cast', 'costen', 'costs'] },
+                { base: 'cut', past: 'cut', part: 'cut', it: 'tagliare', icon: '✂️', dPast: ['cutted', 'cat', 'cot', 'cutten'], dPart: ['cutted', 'cutten', 'cat', 'cot'] },
+                { base: 'do', past: 'did', part: 'done', it: 'fare', icon: '✅', dPast: ['done', 'doed', 'does', 'didnt'], dPart: ['did', 'doed', 'do', 'doned'] },
+                { base: 'draw', past: 'drew', part: 'drawn', it: 'disegnare', icon: '🎨', dPast: ['drawed', 'drawn', 'drewn', 'draw'], dPart: ['drew', 'drawed', 'drewn', 'draw'] },
+                { base: 'drink', past: 'drank', part: 'drunk', it: 'bere', icon: '🥤', dPast: ['drunk', 'drinked', 'dranked', 'drink'], dPart: ['drank', 'drinked', 'drunken', 'drink'] },
+                { base: 'drive', past: 'drove', part: 'driven', it: 'guidare', icon: '🚗', dPast: ['drived', 'driven', 'droven', 'drive'], dPart: ['drove', 'drived', 'droven', 'drive'] },
+                { base: 'eat', past: 'ate', part: 'eaten', it: 'mangiare', icon: '🍕', dPast: ['eated', 'eaten', 'aten', 'eat'], dPart: ['ate', 'eated', 'aten', 'eat'] },
+                { base: 'fall', past: 'fell', part: 'fallen', it: 'cadere', icon: '🍂', dPast: ['falled', 'fallen', 'felt', 'fall'], dPart: ['fell', 'falled', 'felt', 'fall'] },
+                { base: 'feed', past: 'fed', part: 'fed', it: 'nutrire / dar da mangiare', icon: '🍼', dPast: ['feeded', 'feden', 'fad', 'feed'], dPart: ['feeded', 'feden', 'fad', 'feed'] },
+                { base: 'feel', past: 'felt', part: 'felt', it: 'sentire / provare', icon: '❤️', dPast: ['feeled', 'fell', 'felted', 'feel'], dPart: ['feeled', 'fell', 'felten', 'feel'] },
+                { base: 'fight', past: 'fought', part: 'fought', it: 'combattere', icon: '🥊', dPast: ['fighted', 'faught', 'foughten', 'fight'], dPart: ['fighted', 'faught', 'foughten', 'fight'] },
+                { base: 'find', past: 'found', part: 'found', it: 'trovare', icon: '🔍', dPast: ['finded', 'founded', 'fand', 'find'], dPart: ['finded', 'founded', 'founden', 'find'] },
+                { base: 'fly', past: 'flew', part: 'flown', it: 'volare', icon: '✈️', dPast: ['flied', 'flown', 'flewn', 'fly'], dPart: ['flew', 'flied', 'flewn', 'fly'] },
+                { base: 'forget', past: 'forgot', part: 'forgotten', it: 'dimenticare', icon: '🤦', dPast: ['forgetted', 'forgotten', 'forgotted', 'forget'], dPart: ['forgot', 'forgetted', 'forgotted', 'forget'] },
+                { base: 'freeze', past: 'froze', part: 'frozen', it: 'congelare', icon: '🧊', dPast: ['freezed', 'frozen', 'frozed', 'freeze'], dPart: ['froze', 'freezed', 'frozed', 'freeze'] },
+                { base: 'get', past: 'got', part: 'got / gotten', it: 'ottenere / prendere', icon: '📦', dPast: ['getted', 'gotten', 'gat', 'get'], dPart: ['getted', 'gat', 'get', 'gotted'] },
+                { base: 'give', past: 'gave', part: 'given', it: 'dare', icon: '🤝', dPast: ['gived', 'given', 'gaven', 'give'], dPart: ['gave', 'gived', 'gaven', 'give'] },
+                { base: 'go', past: 'went', part: 'gone', it: 'andare', icon: '🏃', dPast: ['goed', 'gone', 'want', 'went'], dPart: ['went', 'goed', 'go', 'wented'] },
+                { base: 'grow', past: 'grew', part: 'grown', it: 'crescere / coltivare', icon: '🌱', dPast: ['growed', 'grown', 'grewn', 'grow'], dPart: ['grew', 'growed', 'grewn', 'grow'] },
+                { base: 'have', past: 'had', part: 'had', it: 'avere', icon: '🎒', dPast: ['haved', 'has', 'haden', 'have'], dPart: ['haved', 'has', 'haden', 'have'] },
+                { base: 'hear', past: 'heard', part: 'heard', it: 'sentire / udire', icon: '👂', dPast: ['heared', 'hearden', 'hard', 'hear'], dPart: ['heared', 'hearden', 'hard', 'hear'] },
+                { base: 'hide', past: 'hid', part: 'hidden', it: 'nascondere', icon: '🙈', dPast: ['hided', 'hidden', 'hade', 'hide'], dPart: ['hid', 'hided', 'hiddened', 'hide'] },
+                { base: 'hit', past: 'hit', part: 'hit', it: 'colpire', icon: '🏏', dPast: ['hitted', 'hat', 'hot', 'hitten'], dPart: ['hitted', 'hitten', 'hat', 'hot'] },
+                { base: 'hold', past: 'held', part: 'held', it: 'tenere in mano', icon: '🤲', dPast: ['holded', 'helden', 'hald', 'hold'], dPart: ['holded', 'helden', 'hald', 'hold'] },
+                { base: 'keep', past: 'kept', part: 'kept', it: 'tenere / conservare', icon: '🔐', dPast: ['keeped', 'kepten', 'kapt', 'keep'], dPart: ['keeped', 'kepten', 'kapt', 'keep'] },
+                { base: 'know', past: 'knew', part: 'known', it: 'sapere / conoscere', icon: '🧠', dPast: ['knowed', 'known', 'knewn', 'know'], dPart: ['knew', 'knowed', 'knewn', 'know'] },
+                { base: 'leave', past: 'left', part: 'left', it: 'partire / lasciare', icon: '🚪', dPast: ['leaved', 'leften', 'laft', 'leave'], dPart: ['leaved', 'leften', 'laft', 'leave'] },
+                { base: 'lose', past: 'lost', part: 'lost', it: 'perdere', icon: '💸', dPast: ['losed', 'loosed', 'losten', 'lose'], dPart: ['losed', 'loosed', 'losten', 'lose'] },
+                { base: 'make', past: 'made', part: 'made', it: 'fare / creare', icon: '🛠️', dPast: ['maked', 'maden', 'make', 'mad'], dPart: ['maked', 'maden', 'make', 'mad'] },
+                { base: 'meet', past: 'met', part: 'met', it: 'incontrare', icon: '🫂', dPast: ['meeted', 'metten', 'mat', 'meet'], dPart: ['meeted', 'metten', 'mat', 'meet'] },
+                { base: 'pay', past: 'paid', part: 'paid', it: 'pagare', icon: '💳', dPast: ['payed', 'paided', 'paiden', 'pay'], dPart: ['payed', 'paided', 'paiden', 'pay'] },
+                { base: 'put', past: 'put', part: 'put', it: 'mettere', icon: '📥', dPast: ['putted', 'pat', 'pot', 'putten'], dPart: ['putted', 'putten', 'pat', 'pot'] },
+                { base: 'read', past: 'read', part: 'read', it: 'leggere', icon: '📖', dPast: ['readed', 'red', 'readen', 'rod'], dPart: ['readed', 'red', 'readen', 'rod'] },
+                { base: 'ride', past: 'rode', part: 'ridden', it: 'cavalcare / andare in bici', icon: '🚴', dPast: ['rided', 'ridden', 'roden', 'ride'], dPart: ['rode', 'rided', 'roden', 'ride'] },
+                { base: 'ring', past: 'rang', part: 'rung', it: 'suonare (campanello)', icon: '🔔', dPast: ['rung', 'ringed', 'ranged', 'ring'], dPart: ['rang', 'ringed', 'rungen', 'ring'] },
+                { base: 'run', past: 'ran', part: 'run', it: 'correre', icon: '👟', dPast: ['runned', 'run', 'raned', 'ron'], dPart: ['ran', 'runned', 'runnen', 'ron'] },
+                { base: 'say', past: 'said', part: 'said', it: 'dire', icon: '💬', dPast: ['sayed', 'saided', 'saiden', 'say'], dPart: ['sayed', 'saided', 'saiden', 'say'] },
+                { base: 'see', past: 'saw', part: 'seen', it: 'vedere', icon: '👀', dPast: ['seed', 'seen', 'sawed', 'see'], dPart: ['saw', 'seed', 'sawed', 'see'] },
+                { base: 'sell', past: 'sold', part: 'sold', it: 'vendere', icon: '🏪', dPast: ['selled', 'solden', 'sald', 'sell'], dPart: ['selled', 'solden', 'sald', 'sell'] },
+                { base: 'send', past: 'sent', part: 'sent', it: 'inviare / spedire', icon: '📨', dPast: ['sended', 'senten', 'sand', 'send'], dPart: ['sended', 'senten', 'sand', 'send'] },
+                { base: 'sing', past: 'sang', part: 'sung', it: 'cantare', icon: '🎤', dPast: ['sung', 'singed', 'sanged', 'sing'], dPart: ['sang', 'singed', 'sungen', 'sing'] },
+                { base: 'sit', past: 'sat', part: 'sat', it: 'sedersi', icon: '🪑', dPast: ['sitted', 'satten', 'set', 'sit'], dPart: ['sitted', 'satten', 'set', 'sit'] },
+                { base: 'sleep', past: 'slept', part: 'slept', it: 'dormire', icon: '😴', dPast: ['sleeped', 'slepten', 'slapt', 'sleep'], dPart: ['sleeped', 'slepten', 'slapt', 'sleep'] },
+                { base: 'speak', past: 'spoke', part: 'spoken', it: 'parlare', icon: '🗣️', dPast: ['speaked', 'spoken', 'spake', 'spoked'], dPart: ['spoke', 'speaked', 'spoked', 'speak'] },
+                { base: 'spend', past: 'spent', part: 'spent', it: 'spendere / trascorrere', icon: '⏳', dPast: ['spended', 'spenten', 'spand', 'spend'], dPart: ['spended', 'spenten', 'spand', 'spend'] },
+                { base: 'stand', past: 'stood', part: 'stood', it: 'stare in piedi', icon: '🧍', dPast: ['standed', 'stooden', 'stad', 'stand'], dPart: ['standed', 'stooden', 'stad', 'stand'] },
+                { base: 'steal', past: 'stole', part: 'stolen', it: 'rubare', icon: '🦝', dPast: ['stealed', 'stolen', 'stoled', 'steal'], dPart: ['stole', 'stealed', 'stoled', 'steal'] },
+                { base: 'swim', past: 'swam', part: 'swum', it: 'nuotare', icon: '🏊', dPast: ['swum', 'swimmed', 'swamed', 'swim'], dPart: ['swam', 'swimmed', 'swummen', 'swim'] },
+                { base: 'take', past: 'took', part: 'taken', it: 'prendere / portare', icon: '📸', dPast: ['taked', 'taken', 'tooken', 'take'], dPart: ['took', 'taked', 'tooken', 'take'] },
+                { base: 'teach', past: 'taught', part: 'taught', it: 'insegnare', icon: '👩‍🏫', dPast: ['teached', 'caught', 'tought', 'teach'], dPart: ['teached', 'caught', 'tought', 'teach'] },
+                { base: 'tell', past: 'told', part: 'told', it: 'raccontare / dire', icon: '📢', dPast: ['telled', 'tolden', 'tald', 'tell'], dPart: ['telled', 'tolden', 'tald', 'tell'] },
+                { base: 'think', past: 'thought', part: 'thought', it: 'pensare', icon: '💭', dPast: ['thinked', 'taught', 'thaught', 'think'], dPart: ['thinked', 'taught', 'thaught', 'think'] },
+                { base: 'throw', past: 'threw', part: 'thrown', it: 'lanciare / buttare', icon: '🏀', dPast: ['throwed', 'thrown', 'threwn', 'throw'], dPart: ['threw', 'throwed', 'threwn', 'throw'] },
+                { base: 'understand', past: 'understood', part: 'understood', it: 'capire', icon: '💡', dPast: ['understanded', 'understod', 'understooden', 'understand'], dPart: ['understanded', 'understod', 'understooden', 'understand'] },
+                { base: 'wake', past: 'woke', part: 'woken', it: 'svegliarsi', icon: '⏰', dPast: ['waked', 'woken', 'woked', 'wake'], dPart: ['woke', 'waked', 'woked', 'wake'] },
+                { base: 'wear', past: 'wore', part: 'worn', it: 'indossare', icon: '👕', dPast: ['weared', 'worn', 'wored', 'wear'], dPart: ['wore', 'weared', 'wored', 'wear'] },
+                { base: 'win', past: 'won', part: 'won', it: 'vincere', icon: '🥇', dPast: ['winned', 'wan', 'wonned', 'win'], dPart: ['winned', 'wan', 'wonned', 'win'] },
+                { base: 'write', past: 'wrote', part: 'written', it: 'scrivere', icon: '✍️', dPast: ['writed', 'written', 'wroten', 'write'], dPart: ['wrote', 'writed', 'wroten', 'write'] }
+            ];
+
+            const ROUND_DURATION_MS = 18000;
+            const TRIO_REPEAT_DELAY_MS = 3500;
+
+            // Riferimenti DOM
+            const roundDisplayEl = document.getElementById('round-display');
+            const scoreDisplayEl = document.getElementById('score-display');
+            const streakDisplayEl = document.getElementById('streak-display');
+            const livesDisplayEl = document.getElementById('lives-display');
+            const roundTimerBar = document.getElementById('round-timer-bar');
+            const stimulusStage = document.getElementById('stimulus-stage');
+            const stimulusEmojiEl = document.getElementById('stimulus-emoji');
+            const wordBannerBtn = document.getElementById('word-banner');
+            const displayedWordEl = document.getElementById('displayed-word');
+            const italianMeaningEl = document.getElementById('italian-meaning');
+            const slotBaseEl = document.getElementById('slot-base');
+            const slotPastEl = document.getElementById('slot-past');
+            const slotPartEl = document.getElementById('slot-part');
+            const slotPastBox = document.getElementById('slot-past-box');
+            const slotPartBox = document.getElementById('slot-part-box');
+
+            const pastColBox = document.getElementById('past-col-box');
+            const partColBox = document.getElementById('part-col-box');
+            const pastChoicesList = document.getElementById('past-choices-list');
+            const partChoicesList = document.getElementById('part-choices-list');
+
+            const startOverlay = document.getElementById('start-overlay');
+            const lengthGrid = document.getElementById('length-grid');
+            const startGameBtn = document.getElementById('start-game-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const fullscreenIconEl = document.getElementById('fullscreen-icon');
+            const fullscreenLabelEl = document.getElementById('fullscreen-label');
+
+            const feedbackPopup = document.getElementById('feedback-popup');
+            const feedbackPopupCard = document.getElementById('feedback-popup-card');
+            const feedbackPopupIcon = document.getElementById('feedback-popup-icon');
+            const feedbackPopupTitle = document.getElementById('feedback-popup-title');
+            const feedbackPopupWord = document.getElementById('feedback-popup-word');
+            const feedbackPopupSub = document.getElementById('feedback-popup-sub');
+
+            const gameoverModal = document.getElementById('gameover-modal');
+            const gameoverCard = document.getElementById('gameover-card');
+            const gameoverIcon = document.getElementById('gameover-icon');
+            const gameoverTitle = document.getElementById('gameover-title');
+            const gameoverDesc = document.getElementById('gameover-desc');
+            const finalScoreEl = document.getElementById('final-score');
+            const finalCorrectEl = document.getElementById('final-correct');
+            const finalStreakEl = document.getElementById('final-streak');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const bgParticlesContainer = document.getElementById('bg-particles-container');
+
+            // Stato di gioco
+            let totalRounds = 15;
+            let roundDeck = [];
+            let currentRoundIndex = 0;
+            let currentVerb = null;
+            let pastSolved = false;
+            let partSolved = false;
+            let currentVerbHadError = false;
+            let score = 0;
+            let lives = 3;
+            let completedCount = 0;
+            let streak = 0;
+            let maxStreak = 0;
+            let isRoundLocked = false;
+            let isFullscreenActive = false;
+
+            // Timer
+            let roundTimerInterval = null;
+            let roundStartTime = 0;
+            let timeRemainingRatio = 1;
+            let nextVerbTimeout = null;
+
+            // Audio & Sintesi Vocale
+            let audioContext = null;
+            let currentUtterance = null;
+            let currentFallbackAudio = null;
+            let speechFallbackTimer = null;
+            let feedbackPopupTimer = null;
+            let speechRequestId = 0;
+
+            function showFeedbackPopup(icon, title, word, sub = '', isWrong = false, duration = 3000) {
+                clearTimeout(feedbackPopupTimer);
+                feedbackPopupIcon.textContent = icon;
+                feedbackPopupTitle.textContent = title;
+                feedbackPopupWord.textContent = word;
+                feedbackPopupSub.textContent = sub;
+                feedbackPopupSub.style.display = sub ? 'block' : 'none';
+
+                if (isWrong) feedbackPopupCard.classList.add('wrong-style');
+                else feedbackPopupCard.classList.remove('wrong-style');
+
+                feedbackPopup.classList.add('active');
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        feedbackPopupCard.classList.add('show');
+                    });
+                });
+
+                feedbackPopupTimer = setTimeout(() => {
+                    feedbackPopupCard.classList.remove('show');
+                    setTimeout(() => {
+                        feedbackPopup.classList.remove('active');
+                    }, 220);
+                }, duration);
+            }
+
+            function unlockAudioEngine() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx && !audioContext) audioContext = new AudioCtx();
+                    if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+                } catch (e) {}
+
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.getVoices();
+                        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                    }
+                } catch (e) {}
+            }
+
+            function playSoundEffect(type) {
+                unlockAudioEngine();
+                if (!audioContext) return;
+
+                const triggerOscillators = () => {
+                    try {
+                        const now = audioContext.currentTime;
+                        const compressor = audioContext.createDynamicsCompressor();
+                        compressor.threshold.setValueAtTime(-16, now);
+                        compressor.knee.setValueAtTime(12, now);
+                        compressor.ratio.setValueAtTime(8, now);
+                        compressor.attack.setValueAtTime(0.003, now);
+                        compressor.release.setValueAtTime(0.15, now);
+                        compressor.connect(audioContext.destination);
+
+                        if (type === 'wrong') {
+                            const freqs = [220, 165];
+                            freqs.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.15;
+                                const duration = 0.18;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'sawtooth';
+                                osc2.type = 'square';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 0.5, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.42, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        } else if (type === 'step') {
+                            const notes = [523.25, 659.25];
+                            notes.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.06;
+                                const duration = 0.15;
+                                const osc = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+                                osc.type = 'triangle';
+                                osc.frequency.setValueAtTime(freq, startTime);
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.42, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+                                osc.connect(gain);
+                                gain.connect(compressor);
+                                osc.start(startTime);
+                                osc.stop(startTime + duration + 0.01);
+                            });
+                        } else if (type === 'correct') {
+                            const notes = [523.25, 659.25, 783.99, 1046.50];
+                            notes.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.07;
+                                const duration = idx === notes.length - 1 ? 0.35 : 0.2;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'triangle';
+                                osc2.type = 'sine';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.5, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        }
+                    } catch (e) {}
+                };
+
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume().then(triggerOscillators).catch(() => {});
+                } else {
+                    triggerOscillators();
+                }
+            }
+
+            function stopAllSpeech() {
+                speechRequestId++;
+                clearTimeout(speechFallbackTimer);
+                speechFallbackTimer = null;
+
+                try {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (e) {}
+                currentUtterance = null;
+
+                if (currentFallbackAudio) {
+                    try {
+                        currentFallbackAudio.onplay = null;
+                        currentFallbackAudio.onended = null;
+                        currentFallbackAudio.onerror = null;
+                        currentFallbackAudio.pause();
+                        currentFallbackAudio.src = '';
+                    } catch (e) {}
+                    currentFallbackAudio = null;
+                }
+            }
+
+            function getPreferredEnglishVoice() {
+                if (!('speechSynthesis' in window)) return null;
+                const voices = window.speechSynthesis.getVoices() || [];
+                return (
+                    voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))) ||
+                    voices.find(v => v.lang === 'en-GB' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Daniel'))) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-')) ||
+                    null
+                );
+            }
+
+            function playFallbackTTS(text, reqId = speechRequestId) {
+                if (reqId !== speechRequestId) return;
+                if (!navigator.onLine) return;
+                try {
+                    const encoded = encodeURIComponent(text);
+                    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encoded}`;
+                    const audio = new Audio(ttsUrl);
+                    currentFallbackAudio = audio;
+
+                    audio.onended = () => {
+                        if (currentFallbackAudio === audio) currentFallbackAudio = null;
+                    };
+
+                    const p = audio.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => {});
+                    }
+                } catch (err) {}
+            }
+
+            function speakPhrase(text, rate = 0.92) {
+                if (!text) return;
+                const cleanText = text.replace(/\s*\/\s*/g, ', ');
+                unlockAudioEngine();
+                stopAllSpeech();
+                const reqId = speechRequestId;
+
+                if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+                    try {
+                        let speechStarted = false;
+                        let fallbackTriggered = false;
+                        const utterance = new SpeechSynthesisUtterance(cleanText);
+                        currentUtterance = utterance;
+
+                        const englishVoice = getPreferredEnglishVoice();
+                        if (englishVoice) utterance.voice = englishVoice;
+                        utterance.lang = 'en-US';
+                        utterance.rate = rate;
+                        utterance.pitch = 1.04;
+                        utterance.volume = 1.0;
+
+                        utterance.onstart = () => {
+                            if (reqId !== speechRequestId || fallbackTriggered) {
+                                try { window.speechSynthesis.cancel(); } catch (e) {}
+                                return;
+                            }
+                            speechStarted = true;
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                        };
+
+                        utterance.onend = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId === speechRequestId) currentUtterance = null;
+                        };
+
+                        utterance.onerror = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId !== speechRequestId) return;
+                            if (!speechStarted && !fallbackTriggered) {
+                                fallbackTriggered = true;
+                                playFallbackTTS(cleanText, reqId);
+                            }
+                        };
+
+                        setTimeout(() => {
+                            if (reqId !== speechRequestId || fallbackTriggered) return;
+                            try {
+                                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                                window.speechSynthesis.speak(utterance);
+                            } catch (e) {
+                                if (!fallbackTriggered) {
+                                    fallbackTriggered = true;
+                                    playFallbackTTS(cleanText, reqId);
+                                }
+                            }
+                        }, 30);
+
+                        speechFallbackTimer = setTimeout(() => {
+                            if (reqId !== speechRequestId || speechStarted || fallbackTriggered) return;
+                            fallbackTriggered = true;
+                            try { window.speechSynthesis.cancel(); } catch (e) {}
+                            currentUtterance = null;
+                            playFallbackTTS(cleanText, reqId);
+                        }, 900);
+
+                        return;
+                    } catch (err) {}
+                }
+
+                playFallbackTTS(cleanText, reqId);
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+
+            // Fullscreen
+            function applyFullscreenUI(active) {
+                isFullscreenActive = active;
+                if (active) {
+                    document.body.classList.add('is-fullscreen');
+                    fullscreenIconEl.textContent = '🡼';
+                    fullscreenLabelEl.textContent = 'Esci';
+                    fullscreenBtn.classList.remove('btn-mint');
+                    fullscreenBtn.classList.add('btn-amber');
+                } else {
+                    document.body.classList.remove('is-fullscreen');
+                    fullscreenIconEl.textContent = '⛶';
+                    fullscreenLabelEl.textContent = 'Schermo Intero';
+                    fullscreenBtn.classList.remove('btn-amber');
+                    fullscreenBtn.classList.add('btn-mint');
+                }
+            }
+
+            function getNativeFullscreenElement() {
+                return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+            }
+
+            async function toggleFullscreen() {
+                unlockAudioEngine();
+                const nativeFsEl = getNativeFullscreenElement();
+                if (isFullscreenActive || nativeFsEl) {
+                    if (nativeFsEl) {
+                        try {
+                            if (document.exitFullscreen) await document.exitFullscreen();
+                            else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                        } catch (e) {}
+                    }
+                    applyFullscreenUI(false);
+                    return;
+                }
+                const rootEl = document.documentElement;
+                const requestFs = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen || rootEl.mozRequestFullScreen || rootEl.msRequestFullscreen;
+                if (requestFs) {
+                    try {
+                        await requestFs.call(rootEl);
+                        applyFullscreenUI(true);
+                        return;
+                    } catch (err) {
+                        applyFullscreenUI(true);
+                        return;
+                    }
+                }
+                applyFullscreenUI(true);
+            }
+
+            ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evtName => {
+                document.addEventListener(evtName, () => {
+                    const nativeFsEl = getNativeFullscreenElement();
+                    if (!nativeFsEl && isFullscreenActive) applyFullscreenUI(false);
+                    else if (nativeFsEl && !isFullscreenActive) applyFullscreenUI(true);
+                });
+            });
+
+            // Utilità
+            function shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            function createBackgroundParticles() {
+                bgParticlesContainer.innerHTML = '';
+                const symbols = ['✓', '★', '📚', '🗣️'];
+                for (let i = 0; i < 18; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'bg-particle';
+                    el.textContent = symbols[i % symbols.length];
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.fontSize = `${Math.random() * 14 + 10}px`;
+                    el.style.animationDuration = `${Math.random() * 10 + 9}s`;
+                    el.style.animationDelay = `${Math.random() * 6}s`;
+                    bgParticlesContainer.appendChild(el);
+                }
+            }
+
+            function updateHUD() {
+                roundDisplayEl.textContent = `${Math.min(currentRoundIndex + 1, totalRounds)} / ${totalRounds}`;
+                scoreDisplayEl.textContent = score;
+                streakDisplayEl.textContent = `${streak} 🔥`;
+                livesDisplayEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+            }
+
+            function stopRoundTimer() {
+                clearInterval(roundTimerInterval);
+                roundTimerInterval = null;
+            }
+
+            function startRoundTimer() {
+                stopRoundTimer();
+                roundStartTime = Date.now();
+                timeRemainingRatio = 1;
+                roundTimerBar.style.width = '100%';
+                roundTimerBar.classList.remove('warning', 'danger');
+
+                roundTimerInterval = setInterval(() => {
+                    if (isRoundLocked) return;
+                    const elapsed = Date.now() - roundStartTime;
+                    timeRemainingRatio = Math.max(0, 1 - elapsed / ROUND_DURATION_MS);
+                    roundTimerBar.style.width = `${timeRemainingRatio * 100}%`;
+
+                    if (timeRemainingRatio < 0.3) {
+                        roundTimerBar.classList.remove('warning');
+                        roundTimerBar.classList.add('danger');
+                    } else if (timeRemainingRatio < 0.6) {
+                        roundTimerBar.classList.add('warning');
+                    }
+
+                    if (timeRemainingRatio <= 0) {
+                        handleRoundTimeout();
+                    }
+                }, 40);
+            }
+
+            function buildColumnChoices(containerEl, correctAns, rawDistractors, colType) {
+                containerEl.innerHTML = '';
+                const distractors = shuffleArray(rawDistractors.filter(d => d !== correctAns)).slice(0, 2);
+                const options = shuffleArray([correctAns, ...distractors]);
+
+                options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn-choice';
+                    btn.textContent = opt;
+                    btn.addEventListener('click', () => handleColumnChoice(colType, btn, opt, correctAns));
+                    containerEl.appendChild(btn);
+                });
+            }
+
+            function handleColumnChoice(colType, btn, chosen, correctAns) {
+                if (isRoundLocked) return;
+                if (colType === 'past' && pastSolved) return;
+                if (colType === 'part' && partSolved) return;
+
+                if (chosen === correctAns) {
+                    btn.classList.add('choice-correct');
+                    const parentList = colType === 'past' ? pastChoicesList : partChoicesList;
+                    parentList.querySelectorAll('.btn-choice').forEach(b => b.disabled = true);
+
+                    if (colType === 'past') {
+                        pastSolved = true;
+                        slotPastEl.textContent = currentVerb.past;
+                        slotPastBox.className = 'trio-slot completed';
+                        pastColBox.classList.add('col-done');
+                    } else {
+                        partSolved = true;
+                        slotPartEl.textContent = currentVerb.part;
+                        slotPartBox.className = 'trio-slot completed';
+                        partColBox.classList.add('col-done');
+                    }
+
+                    // Se entrambe completate -> Trio finito!
+                    if (pastSolved && partSolved) {
+                        isRoundLocked = true;
+                        stopRoundTimer();
+                        playSoundEffect('correct');
+                        stimulusStage.classList.add('correct-flash');
+
+                        const speedBonus = Math.round(timeRemainingRatio * 50);
+                        const streakBonus = streak * 10;
+                        const pointsEarned = 100 + speedBonus + streakBonus;
+
+                        score += pointsEarned;
+                        if (!currentVerbHadError) completedCount++;
+                        streak++;
+                        if (streak > maxStreak) maxStreak = streak;
+                        updateHUD();
+
+                        const trioString = `${currentVerb.base}  —  ${currentVerb.past}  —  ${currentVerb.part}`;
+                        showFeedbackPopup(
+                            currentVerb.icon,
+                            `Trio Perfetto! +${pointsEarned}`,
+                            trioString,
+                            'Ascolta e ripeti il trio ad alta voce! 🗣️',
+                            false,
+                            TRIO_REPEAT_DELAY_MS - 350
+                        );
+
+                        speakPhrase(`${currentVerb.base}. ${currentVerb.past}. ${currentVerb.part}.`, 0.84);
+
+                        clearTimeout(nextVerbTimeout);
+                        nextVerbTimeout = setTimeout(() => {
+                            currentRoundIndex++;
+                            loadNextVerb();
+                        }, TRIO_REPEAT_DELAY_MS);
+                    } else {
+                        // Una delle due completata: suono rapido senza bloccare né riordinare nulla
+                        playSoundEffect('step');
+                    }
+                } else {
+                    // Risposta errata
+                    btn.classList.add('choice-wrong');
+                    btn.disabled = true;
+                    currentVerbHadError = true;
+                    lives--;
+                    streak = 0;
+                    updateHUD();
+
+                    stimulusStage.classList.remove('wrong-flash');
+                    void stimulusStage.offsetWidth;
+                    stimulusStage.classList.add('wrong-flash');
+                    playSoundEffect('wrong');
+
+                    if (lives <= 0) {
+                        isRoundLocked = true;
+                        stopRoundTimer();
+                        document.querySelectorAll('.btn-choice').forEach(b => b.disabled = true);
+                        slotPastEl.textContent = currentVerb.past;
+                        slotPartEl.textContent = currentVerb.part;
+                        slotPastBox.className = 'trio-slot completed';
+                        slotPartBox.className = 'trio-slot completed';
+
+                        const trioString = `${currentVerb.base}  —  ${currentVerb.past}  —  ${currentVerb.part}`;
+                        showFeedbackPopup('❌', 'Vite esaurite!', trioString, `Significato: ${currentVerb.it}`, true, 2800);
+                        speakPhrase(`${currentVerb.base}. ${currentVerb.past}. ${currentVerb.part}.`, 0.84);
+
+                        clearTimeout(nextVerbTimeout);
+                        nextVerbTimeout = setTimeout(endGame, 3200);
+                    }
+                }
+            }
+
+            function handleRoundTimeout() {
+                if (isRoundLocked) return;
+                isRoundLocked = true;
+                stopRoundTimer();
+                document.querySelectorAll('.btn-choice').forEach(b => b.disabled = true);
+
+                lives--;
+                streak = 0;
+                updateHUD();
+
+                slotPastEl.textContent = currentVerb.past;
+                slotPartEl.textContent = currentVerb.part;
+                slotPastBox.className = 'trio-slot completed';
+                slotPartBox.className = 'trio-slot completed';
+
+                stimulusStage.classList.add('wrong-flash');
+                playSoundEffect('wrong');
+
+                const trioString = `${currentVerb.base}  —  ${currentVerb.past}  —  ${currentVerb.part}`;
+                showFeedbackPopup('⏰', "Time's up!", trioString, 'Ascolta e ripeti il trio! 🗣️', true, TRIO_REPEAT_DELAY_MS - 350);
+                speakPhrase(`${currentVerb.base}. ${currentVerb.past}. ${currentVerb.part}.`, 0.84);
+
+                clearTimeout(nextVerbTimeout);
+                nextVerbTimeout = setTimeout(() => {
+                    currentRoundIndex++;
+                    loadNextVerb();
+                }, TRIO_REPEAT_DELAY_MS);
+            }
+
+            function loadNextVerb() {
+                if (lives <= 0 || currentRoundIndex >= totalRounds) {
+                    endGame();
+                    return;
+                }
+
+                isRoundLocked = false;
+                pastSolved = false;
+                partSolved = false;
+                currentVerbHadError = false;
+                stimulusStage.classList.remove('correct-flash', 'wrong-flash');
+                pastColBox.classList.remove('col-done');
+                partColBox.classList.remove('col-done');
+
+                currentVerb = roundDeck[currentRoundIndex];
+                updateHUD();
+
+                stimulusEmojiEl.textContent = currentVerb.icon;
+                displayedWordEl.textContent = `to ${currentVerb.base}`;
+                italianMeaningEl.textContent = currentVerb.it;
+
+                slotBaseEl.textContent = currentVerb.base;
+                slotPastEl.textContent = '?';
+                slotPartEl.textContent = '?';
+                slotPastBox.className = 'trio-slot active-target';
+                slotPartBox.className = 'trio-slot active-target';
+
+                buildColumnChoices(pastChoicesList, currentVerb.past, currentVerb.dPast, 'past');
+                buildColumnChoices(partChoicesList, currentVerb.part, currentVerb.dPart, 'part');
+
+                speakPhrase(currentVerb.base, 0.94);
+                startRoundTimer();
+            }
+
+            function endGame() {
+                stopRoundTimer();
+                stopAllSpeech();
+                clearTimeout(nextVerbTimeout);
+
+                finalScoreEl.textContent = score;
+                finalCorrectEl.textContent = `${completedCount} / ${totalRounds}`;
+                finalStreakEl.textContent = `${maxStreak} 🔥`;
+
+                if (lives <= 0) {
+                    gameoverIcon.textContent = '📚';
+                    gameoverTitle.textContent = 'Game Over!';
+                    gameoverDesc.textContent = 'Hai esaurito le vite. Riprova per memorizzare tutti i paradigmi irregolari!';
+                } else {
+                    gameoverIcon.textContent = '🏆';
+                    gameoverTitle.textContent = 'Verb Master!';
+                    gameoverDesc.textContent = `Hai completato la sfida di ${totalRounds} verbi irregolari!`;
+                    speakPhrase('Awesome job! You completed the Verb Trio challenge!', 0.96);
+                }
+
+                gameoverModal.classList.add('active');
+                requestAnimationFrame(() => gameoverCard.classList.add('show'));
+            }
+
+            function hideGameoverModal() {
+                gameoverCard.classList.remove('show');
+                setTimeout(() => {
+                    gameoverModal.classList.remove('active');
+                }, 200);
+            }
+
+            function startNewGame() {
+                unlockAudioEngine();
+                stopAllSpeech();
+                stopRoundTimer();
+                clearTimeout(nextVerbTimeout);
+                hideGameoverModal();
+                startOverlay.classList.add('hidden');
+
+                roundDeck = shuffleArray(VERBS).slice(0, totalRounds);
+                currentRoundIndex = 0;
+                score = 0;
+                lives = 3;
+                completedCount = 0;
+                streak = 0;
+                maxStreak = 0;
+
+                updateHUD();
+                loadNextVerb();
+            }
+
+            // Selezione numero di verbi nella schermata iniziale
+            lengthGrid.querySelectorAll('.length-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    lengthGrid.querySelectorAll('.length-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    totalRounds = parseInt(card.dataset.rounds, 10);
+                    startGameBtn.textContent = `Inizia con ${totalRounds} Verbi 🚀`;
+                });
+            });
+
+            // Event Listeners
+            startGameBtn.addEventListener('click', startNewGame);
+            restartBtn.addEventListener('click', startNewGame);
+            playAgainBtn.addEventListener('click', startNewGame);
+
+            wordBannerBtn.addEventListener('click', () => {
+                if (!currentVerb) return;
+                if (pastSolved && partSolved) {
+                    speakPhrase(`${currentVerb.base}. ${currentVerb.past}. ${currentVerb.part}.`, 0.84);
+                } else {
+                    speakPhrase(currentVerb.base, 0.92);
+                }
+            });
+
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+            createBackgroundParticles();
+        });
+    </script>
+<script data-goatcounter="https://strangeguygames.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
