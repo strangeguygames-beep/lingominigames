@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="it"><head><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Memory - 15 Coppie per Ragazzi (Offline &amp; Standalone)</title>
+    <style>
+        /* Reset e Stili Base (100% autonomi, zero dipendenze esterne) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            max-width: 100vw;
+            max-height: 100dvh;
+            overflow: hidden !important;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top, #1d4ed8 0%, #1e1b4b 60%, #0f172a 100%);
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.65rem;
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            body { padding: 0.65rem 1rem; }
+        }
+
+        /* Classi di utilità */
+        .hidden { display: none !important; }
+
+        /* Intestazione */
+        #game-header {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 72rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(147, 197, 253, 0.85);
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+        }
+
+        @media (min-width: 1024px) {
+            #game-header {
+                flex-direction: row;
+                padding: 0.6rem 1rem;
+            }
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+        }
+
+        @media (min-width: 640px) {
+            .header-brand { text-align: left; }
+        }
+
+        .brand-icon {
+            width: 2.85rem;
+            height: 2.85rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            border: 1px solid #93c5fd;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            line-height: 1.2;
+        }
+
+        .brand-title span { color: #0284c7; }
+
+        .header-subtitle {
+            font-size: 0.8rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        /* Controlli e Statistiche */
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid transparent;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.15s, background-color 0.15s;
+            font-family: inherit;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-indigo { background: #e0e7ff; color: #1e1b4b; border-color: #a5b4fc; }
+        .btn-indigo:hover { background: #c7d2fe; }
+
+        .btn-emerald { background: #d1fae5; color: #022c22; border-color: #6ee7b7; }
+        .btn-emerald:hover { background: #a7f3d0; }
+
+        .btn-sky { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+        .btn-sky:hover { background: #bae6fd; }
+
+        .btn-amber { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+        .btn-amber:hover { background: #fde68a; }
+
+        .btn-slate { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #ffffff;
+            padding: 0.55rem 0.95rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(239, 246, 255, 0.95);
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid #bfdbfe;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #1e40af;
+        }
+
+        .stat-value {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #1e293b;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-value.green { color: #047857; }
+
+        /* Banner Audio Flottante */
+        #audio-status-banner {
+            position: fixed;
+            top: 0.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            max-width: 92vw;
+            padding: 0.6rem 1.25rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            pointer-events: none;
+            border: 2px solid #fcd34d;
+            background: rgba(255, 251, 235, 0.96);
+            color: #451a03;
+        }
+        #audio-status-banner.success { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+        #audio-status-banner.error { background: #fff1f2; border-color: #fda4af; color: #881337; }
+
+        /* Pop-up Match Corretto */
+        #match-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            pointer-events: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        #match-popup.active {
+            display: flex !important;
+        }
+
+        #match-popup-card {
+            background: linear-gradient(135deg, #059669, #047857, #14532d);
+            color: white;
+            padding: 1.75rem 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 60px -10px rgba(0,0,0,0.65);
+            border: 4px solid #fcd34d;
+            text-align: center;
+            transform: scale(0.75);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+        }
+        #match-popup-card.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+        #match-popup-icon { font-size: 3.75rem; margin-bottom: 0.35rem; }
+        .match-title { font-size: 2rem; font-weight: 800; color: #fde68a; }
+        #match-popup-word {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 0.4rem;
+            background: rgba(0,0,0,0.25);
+            padding: 0.25rem 1rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        /* Area di Gioco e Griglia */
+        #game-main {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 72rem;
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-rows: repeat(6, minmax(0, 1fr));
+            gap: 0.4rem;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        @media (min-width: 640px) {
+            #game-board {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                grid-template-rows: repeat(5, minmax(0, 1fr));
+                gap: 0.55rem;
+            }
+        }
+
+        /* Carte 3D */
+        .card {
+            perspective: 1000px;
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card.flipped .card-inner,
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched .card-inner {
+            transform: rotateY(180deg) scale(0.96);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px -3px rgba(0, 0, 0, 0.35);
+            user-select: none;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #2563eb 0%, #3730a3 55%, #1e1b4b 100%);
+            border: 2px solid rgba(147, 197, 253, 0.65);
+            background-image:
+                radial-gradient(rgba(147, 197, 253, 0.2) 1.5px, transparent 1.5px),
+                linear-gradient(135deg, #2563eb 0%, #3730a3 55%, #1e1b4b 100%);
+            background-size: 12px 12px, 100% 100%;
+        }
+
+        .card:hover:not(.flipped):not(.matched) .card-front {
+            border-color: #60a5fa;
+            box-shadow: 0 8px 18px -2px rgba(96, 165, 250, 0.45);
+        }
+
+        .front-icon {
+            width: 2.35rem;
+            height: 1.55rem;
+            border-radius: 0.3rem;
+            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.95;
+        }
+
+        .front-icon svg,
+        .brand-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .brand-icon {
+            overflow: hidden;
+        }
+
+        .card-back {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            transform: rotateY(180deg);
+            border: 2px solid #93c5fd;
+            padding: 0.25rem;
+            justify-content: space-between;
+        }
+
+        .card.matched .card-back {
+            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            border-color: #10b981;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+        }
+
+        .card.speaking .card-back {
+            border-color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.75);
+        }
+
+        .emoji-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .card-emoji {
+            font-size: clamp(1.35rem, 4.4vh, 2.7rem);
+            line-height: 1;
+        }
+
+        .speaker-badge {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 0.7rem;
+            opacity: 0.65;
+        }
+
+        @keyframes speakerPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.35); opacity: 1; }
+        }
+
+        .card.speaking .speaker-badge {
+            animation: speakerPulse 0.5s ease-in-out infinite;
+            opacity: 1;
+        }
+
+        .card-label {
+            width: 100%;
+            padding: 0.12rem 0.2rem;
+            border-radius: 0.375rem;
+            background: rgba(239, 246, 255, 0.95);
+            border: 1px solid #dbeafe;
+            font-size: clamp(0.55rem, 1.35vh, 0.82rem);
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            25% { transform: rotateY(180deg) translateX(-4px); }
+            75% { transform: rotateY(180deg) translateX(4px); }
+        }
+
+        .card.mismatch .card-inner { animation: shake 0.35s ease-in-out; }
+
+        /* Particelle decorative sullo sfondo */
+        @keyframes floatBg {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.35; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.08; }
+        }
+        .bg-particle {
+            position: fixed;
+            top: -10vh;
+            color: #93c5fd;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBg linear infinite;
+        }
+
+        /* Footer */
+        #game-footer {
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+            margin-top: 0.4rem;
+            text-align: center;
+            font-size: 0.72rem;
+            color: rgba(219, 234, 254, 0.9);
+            font-weight: 500;
+        }
+
+        @media (max-height: 680px) {
+            #game-footer { display: none; }
+        }
+
+        /* Modale Vittoria */
+        #victory-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        #victory-modal.active {
+            display: flex !important;
+        }
+
+        #victory-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 26rem;
+            width: 100%;
+            padding: 1.75rem;
+            text-align: center;
+            border: 2px solid #fcd34d;
+            transform: scale(0.95);
+            opacity: 0;
+            transition: transform 0.25s, opacity 0.25s;
+        }
+        #victory-card.show { transform: scale(1); opacity: 1; }
+
+        .victory-icon {
+            width: 4rem;
+            height: 4rem;
+            background: #d1fae5;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.25rem;
+            margin: 0 auto 1rem;
+            border: 1px solid #a7f3d0;
+        }
+
+        .victory-title { font-size: 1.75rem; font-weight: 800; color: #1e3a8a; margin-bottom: 0.5rem; }
+        .victory-desc { color: #475569; font-size: 0.9rem; margin-bottom: 1.25rem; }
+
+        .victory-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            background: #eff6ff;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-bottom: 1.25rem;
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-victory {
+            width: 100%;
+            background: linear-gradient(90deg, #2563eb, #059669);
+            color: white;
+            font-weight: 700;
+            padding: 0.85rem 1.5rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+        }
+        .btn-victory:hover { filter: brightness(1.1); }
+
+        /* Schermata Iniziale con Selezione 6 Macrocategorie */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+        }
+
+        .start-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            max-width: 34rem;
+            width: 100%;
+            padding: 1.35rem;
+            text-align: center;
+            border: 3px solid #60a5fa;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            max-height: 95dvh;
+            overflow-y: auto;
+        }
+
+        .start-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 800;
+            font-size: 0.75rem;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 0.5rem;
+            border: 1px solid #93c5fd;
+        }
+
+        .start-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 0.3rem;
+        }
+
+        .start-desc {
+            color: #475569;
+            font-size: 0.86rem;
+            line-height: 1.35;
+            margin-bottom: 0.85rem;
+        }
+
+        .category-section-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #1d4ed8;
+            margin-bottom: 0.5rem;
+            text-align: left;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+
+        @media (min-width: 520px) {
+            .category-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .category-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.95rem;
+            padding: 0.55rem 0.45rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.18rem;
+            transition: transform 0.14s, border-color 0.14s, background-color 0.14s, box-shadow 0.14s;
+            font-family: inherit;
+        }
+
+        .category-card:hover {
+            border-color: #60a5fa;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .category-card.selected {
+            background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #2563eb;
+            box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.35);
+            transform: scale(1.02);
+        }
+
+        .category-emoji {
+            font-size: 1.7rem;
+            line-height: 1.1;
+        }
+
+        .category-name {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .category-sub {
+            font-size: 0.66rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* Modalità Schermo Intero */
+        body.is-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            z-index: 9999 !important;
+            padding: 0.45rem 0.65rem !important;
+            overflow: hidden !important;
+        }
+        body.is-fullscreen #game-header {
+            max-width: 100% !important;
+            margin-bottom: 0.4rem !important;
+            padding: 0.4rem 0.75rem !important;
+        }
+        body.is-fullscreen #game-header .header-subtitle { display: none !important; }
+        body.is-fullscreen #game-main { max-width: 100% !important; min-height: 0 !important; }
+        body.is-fullscreen #game-board {
+            height: 100% !important;
+            max-width: min(98vw, 1520px) !important;
+            grid-template-rows: repeat(6, minmax(0, 1fr));
+            gap: 0.4rem !important;
+        }
+        @media (min-width: 640px) {
+            body.is-fullscreen #game-board {
+                grid-template-rows: repeat(5, minmax(0, 1fr));
+                gap: 0.55rem !important;
+            }
+        }
+        body.is-fullscreen .card { aspect-ratio: auto !important; height: 100% !important; }
+        body.is-fullscreen .card-emoji { font-size: clamp(1.65rem, 5.2vh, 3.6rem) !important; }
+        body.is-fullscreen .card-label { font-size: clamp(0.62rem, 1.55vh, 0.95rem) !important; }
+        body.is-fullscreen #game-footer { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-particles-container" aria-hidden="true"></div>
+
+    <header id="game-header">
+        <div class="header-brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice">
+                    <rect width="60" height="30" fill="#012169"></rect>
+                    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#ffffff" stroke-width="6"></path>
+                    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2.5"></path>
+                    <path d="M30,0 v30 M0,15 h60" stroke="#ffffff" stroke-width="10"></path>
+                    <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">English <span>Memory</span></h1>
+                <p class="header-subtitle">Trova le 15 coppie e ascolta i vocaboli utili in inglese</p>
+            </div>
+        </div>
+
+        <div class="controls-group">
+            <button id="change-category-btn" type="button" class="btn btn-amber" title="Cambia la macrocategoria tematica">
+                <span id="current-category-icon">🌍</span><span id="current-category-label">Mix Completo</span>
+            </button>
+            <button id="fullscreen-btn" type="button" class="btn btn-emerald" title="Schermo intero">
+                <span id="fullscreen-icon">⛶</span><span id="fullscreen-label">Schermo Intero</span>
+            </button>
+            <button id="test-audio-btn" type="button" class="btn btn-sky" title="Verifica audio">
+                <span>🔊</span><span>Test Audio</span>
+            </button>
+            <button id="audio-toggle-btn" type="button" class="btn btn-amber" title="Attiva/disattiva voce">
+                <span id="audio-icon">🔔</span><span id="audio-label">Audio ON</span>
+            </button>
+
+            <div class="stat-box">
+                <span class="stat-label">Coppie:</span>
+                <span id="pairs-count" class="stat-value green">0 / 15</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Mosse:</span>
+                <span id="moves-count" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Tempo:</span>
+                <span id="timer-display" class="stat-value">00:00</span>
+            </div>
+
+            <button id="restart-btn" type="button" class="btn btn-primary">Nuova Partita</button>
+        </div>
+    </header>
+
+    <div id="audio-status-banner" role="status" aria-live="polite" class="hidden"></div>
+
+    <div id="match-popup" role="status" aria-live="polite">
+        <div id="match-popup-card">
+            <div id="match-popup-icon">🎧</div>
+            <div class="match-title">Match corretto!</div>
+            <div id="match-popup-word">Headphones</div>
+        </div>
+    </div>
+
+    <main id="game-main">
+        <div id="game-board"></div>
+    </main>
+
+    <footer id="game-footer">
+        Clicca su una carta per girarla e ascoltare il vocabolo in inglese (clicca su una carta già scoperta per riascoltare)!
+    </footer>
+
+    <!-- Schermata Iniziale per scegliere la macrocategoria -->
+    <div id="start-overlay">
+        <div class="start-card">
+            <div class="start-badge">🧠 MEMORY VOCABULARY</div>
+            <h2 class="start-title">English Memory</h2>
+            <p class="start-desc">
+                Scegli un tema qui sotto, abbina tutte le 15 coppie e ascolta la pronuncia inglese di ogni vocabolo!
+            </p>
+
+            <div class="category-section-label">Scegli la macrocategoria:</div>
+            <div id="category-grid" class="category-grid" role="radiogroup" aria-label="Scegli il tema della partita"></div>
+
+            <div style="display: flex; gap: 0.5rem; align-items: stretch;">
+                
+                <button id="start-game-btn" type="button" class="btn-victory" style="flex: 1;">Inizia con "Mix Completo" 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="victory-modal">
+        <div id="victory-card">
+            <div class="victory-icon">🏆</div>
+            <h2 class="victory-title">Awesome Job!</h2>
+            <p id="victory-desc" class="victory-desc">Hai abbinato tutte le 15 coppie e ripassato tutti i vocaboli in inglese!</p>
+            <div class="victory-stats">
+                <div>
+                    <div class="stat-label">Mosse Totali</div>
+                    <div id="final-moves" class="stat-value" style="font-size: 1.25rem; margin-top: 2px;">0</div>
+                </div>
+                <div>
+                    <div class="stat-label">Tempo Impiegato</div>
+                    <div id="final-time" class="stat-value green" style="font-size: 1.25rem; margin-top: 2px;">00:00</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button id="modal-change-cat-btn" type="button" class="btn btn-amber" style="flex: 1; justify-content: center; padding: 0.85rem;">Cambia Tema 📂</button>
+                <button id="play-again-btn" type="button" class="btn-victory" style="flex: 1.4;">Gioca Ancora 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 6 Macrocategorie tematiche per ragazzi di ~12 anni
+            const CATEGORIES = {
+                mix: {
+                    id: 'mix',
+                    name: 'Mix Completo',
+                    sub: 'Tutti i temi',
+                    icon: '🌍',
+                    items: []
+                },
+                food: {
+                    id: 'food',
+                    name: 'Cibo & Bevande',
+                    sub: 'Food & Drinks',
+                    icon: '🍔',
+                    items: [
+                        { icon: '🥚', name: 'Egg' },
+                        { icon: '🍔', name: 'Hamburger' },
+                        { icon: '🥪', name: 'Sandwich' },
+                        { icon: '🍎', name: 'Apple' },
+                        { icon: '🍌', name: 'Banana' },
+                        { icon: '🍓', name: 'Strawberry' },
+                        { icon: '🍦', name: 'Ice Cream' },
+                        { icon: '🧃', name: 'Juice' },
+                        { icon: '🥞', name: 'Pancakes' },
+                        { icon: '🥗', name: 'Salad' },
+                        { icon: '🍟', name: 'French Fries' },
+                        { icon: '🍞', name: 'Bread' },
+                        { icon: '🍉', name: 'Watermelon' },
+                        { icon: '🧀', name: 'Cheese' },
+                        { icon: '🍪', name: 'Cookie' }
+                    ]
+                },
+                travel: {
+                    id: 'travel',
+                    name: 'Viaggi & Vacanze',
+                    sub: 'Travel & Holiday',
+                    icon: '✈️',
+                    items: [
+                        { icon: '✈️', name: 'Airplane' },
+                        { icon: '🧳', name: 'Suitcase' },
+                        { icon: '🚆', name: 'Train' },
+                        { icon: '🎟️', name: 'Ticket' },
+                        { icon: '🧭', name: 'Compass' },
+                        { icon: '🗺️', name: 'Map' },
+                        { icon: '📷', name: 'Camera' },
+                        { icon: '🕶️', name: 'Sunglasses' },
+                        { icon: '🏖️', name: 'Beach' },
+                        { icon: '⛺', name: 'Tent' },
+                        { icon: '⛰️', name: 'Mountain' },
+                        { icon: '🚢', name: 'Cruise Ship' },
+                        { icon: '🏨', name: 'Hotel' },
+                        { icon: '🎒', name: 'Backpack' },
+                        { icon: '🌦️', name: 'Weather' }
+                    ]
+                },
+                city: {
+                    id: 'city',
+                    name: 'Città & Trasporti',
+                    sub: 'City & Transport',
+                    icon: '🏙️',
+                    items: [
+                        { icon: '🚌', name: 'Bus' },
+                        { icon: '🚇', name: 'Subway' },
+                        { icon: '🚕', name: 'Taxi' },
+                        { icon: '🚲', name: 'Bicycle' },
+                        { icon: '🚦', name: 'Traffic Light' },
+                        { icon: '🏥', name: 'Hospital' },
+                        { icon: '🏛️', name: 'Museum' },
+                        { icon: '🏟️', name: 'Stadium' },
+                        { icon: '🌉', name: 'Bridge' },
+                        { icon: '🏪', name: 'Supermarket' },
+                        { icon: '🏫', name: 'School' },
+                        { icon: '⛲', name: 'Fountain' },
+                        { icon: '🚒', name: 'Fire Truck' },
+                        { icon: '🚓', name: 'Police Car' },
+                        { icon: '🏦', name: 'Bank' }
+                    ]
+                },
+                tech: {
+                    id: 'tech',
+                    name: 'Tech & Scuola',
+                    sub: 'Tech & School',
+                    icon: '💻',
+                    items: [
+                        { icon: '💻', name: 'Laptop' },
+                        { icon: '📱', name: 'Smartphone' },
+                        { icon: '🎧', name: 'Headphones' },
+                        { icon: '🎮', name: 'Controller' },
+                        { icon: '⌨️', name: 'Keyboard' },
+                        { icon: '🖱️', name: 'Computer Mouse' },
+                        { icon: '🔋', name: 'Battery' },
+                        { icon: '📚', name: 'Notebook' },
+                        { icon: '✏️', name: 'Pencil' },
+                        { icon: '📏', name: 'Ruler' },
+                        { icon: '🔬', name: 'Microscope' },
+                        { icon: '🌍', name: 'Globe' },
+                        { icon: '⏰', name: 'Alarm Clock' },
+                        { icon: '✂️', name: 'Scissors' },
+                        { icon: '🤖', name: 'Robot' }
+                    ]
+                },
+                sport: {
+                    id: 'sport',
+                    name: 'Sport & Hobby',
+                    sub: 'Sports & Hobbies',
+                    icon: '🏀',
+                    items: [
+                        { icon: '⚽', name: 'Soccer Ball' },
+                        { icon: '🏀', name: 'Basketball' },
+                        { icon: '🎾', name: 'Tennis Racket' },
+                        { icon: '🏐', name: 'Volleyball' },
+                        { icon: '🛹', name: 'Skateboard' },
+                        { icon: '🏊', name: 'Swimming' },
+                        { icon: '👟', name: 'Sneakers' },
+                        { icon: '🏆', name: 'Trophy' },
+                        { icon: '🎸', name: 'Guitar' },
+                        { icon: '🎹', name: 'Piano' },
+                        { icon: '🥁', name: 'Drum' },
+                        { icon: '📖', name: 'Book' },
+                        { icon: '🎲', name: 'Dice' },
+                        { icon: '🏓', name: 'Table Tennis Paddle' },
+                        { icon: '🚴', name: 'Cycling' }
+                    ]
+                },
+                freetime: {
+                    id: 'freetime',
+                    name: 'Tempo Libero',
+                    sub: 'Free Time',
+                    icon: '🎯',
+                    items: [
+                        { icon: '🎮', name: 'Video Games' },
+                        { icon: '🎺', name: 'Trumpet' },
+                        { icon: '📺', name: 'Television' },
+                        { icon: '🍿', name: 'Popcorn' },
+                        { icon: '🖍️', name: 'Crayon' },
+                        { icon: '📸', name: 'Photography' },
+                        { icon: '🧩', name: 'Puzzle' },
+                        { icon: '🎲', name: 'Dice' },
+                        { icon: '🏕️', name: 'Camping' },
+                        { icon: '🎣', name: 'Fishing' },
+                        { icon: '🎬', name: 'Cinema' },
+                        { icon: '💃', name: 'Dancing' },
+                        { icon: '♟️', name: 'Chess' },
+                        { icon: '🛍️', name: 'Shopping' },
+                        { icon: '🎳', name: 'Bowling' }
+                    ]
+                },
+                body: {
+                    id: 'body',
+                    name: 'Parti del Corpo',
+                    sub: 'Body Parts',
+                    icon: '🧍',
+                    items: [
+                        { icon: '👀', name: 'Eyes' },
+                        { icon: '👂', name: 'Ear' },
+                        { icon: '👃', name: 'Nose' },
+                        { icon: '👄', name: 'Mouth' },
+                        { icon: '🦷', name: 'Tooth' },
+                        { icon: '👅', name: 'Tongue' },
+                        { icon: '✋', name: 'Hand' },
+                        { icon: '🦶', name: 'Foot' },
+                        { icon: '💪', name: 'Arm' },
+                        { icon: '🦵', name: 'Leg' },
+                        { icon: '🧠', name: 'Brain' },
+                        { icon: '❤️', name: 'Heart' },
+                        { icon: '🦴', name: 'Bone' },
+                        { icon: '☝️', name: 'Finger' },
+                        { icon: '👍', name: 'Thumb' }
+                    ]
+                },
+                christmas: {
+                    id: 'christmas',
+                    name: 'Natale',
+                    sub: 'Christmas',
+                    icon: '🎄',
+                    items: [
+                        { icon: '🎅', name: 'Santa Claus' },
+                        { icon: '🎄', name: 'Christmas Tree' },
+                        { icon: '⛄', name: 'Snowman' },
+                        { icon: '🦌', name: 'Reindeer' },
+                        { icon: '🎁', name: 'Gift' },
+                        { icon: '🛷', name: 'Sleigh' },
+                        { icon: '❄️', name: 'Snowflake' },
+                        { icon: '🔔', name: 'Bell' },
+                        { icon: '🕯️', name: 'Candle' },
+                        { icon: '🧦', name: 'Stocking' },
+                        { icon: '⭐', name: 'Star' },
+                        { icon: '🧸', name: 'Teddy Bear' },
+                        { icon: '🧣', name: 'Scarf' },
+                        { icon: '🧤', name: 'Gloves' },
+                        { icon: '👼', name: 'Angel' }
+                    ]
+                }
+            };
+
+            // Popola "Mix Completo" unendo tutti i vocaboli senza duplicati
+            const seenWords = new Set();
+            ['food', 'travel', 'city', 'tech', 'sport', 'freetime', 'body', 'christmas'].forEach(catKey => {
+                CATEGORIES[catKey].items.forEach(item => {
+                    if (!seenWords.has(item.name)) {
+                        seenWords.add(item.name);
+                        CATEGORIES.mix.items.push(item);
+                    }
+                });
+            });
+
+            const PAIRS_PER_GAME = 15;
+
+            const gameBoard = document.getElementById('game-board');
+            const pairsCountEl = document.getElementById('pairs-count');
+            const movesCountEl = document.getElementById('moves-count');
+            const timerDisplayEl = document.getElementById('timer-display');
+            const changeCategoryBtn = document.getElementById('change-category-btn');
+            const currentCategoryIconEl = document.getElementById('current-category-icon');
+            const currentCategoryLabelEl = document.getElementById('current-category-label');
+            const startOverlay = document.getElementById('start-overlay');
+            const categoryGrid = document.getElementById('category-grid');
+            const startGameBtn = document.getElementById('start-game-btn');
+            const modalChangeCatBtn = document.getElementById('modal-change-cat-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const openExternalBtn = document.getElementById('open-external-btn');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const fullscreenIconEl = document.getElementById('fullscreen-icon');
+            const fullscreenLabelEl = document.getElementById('fullscreen-label');
+            const testAudioBtn = document.getElementById('test-audio-btn');
+            const audioToggleBtn = document.getElementById('audio-toggle-btn');
+            const audioIconEl = document.getElementById('audio-icon');
+            const audioLabelEl = document.getElementById('audio-label');
+            const audioStatusBanner = document.getElementById('audio-status-banner');
+            const matchPopup = document.getElementById('match-popup');
+            const matchPopupCard = document.getElementById('match-popup-card');
+            const matchPopupIcon = document.getElementById('match-popup-icon');
+            const matchPopupWord = document.getElementById('match-popup-word');
+            const victoryModal = document.getElementById('victory-modal');
+            const victoryCard = document.getElementById('victory-card');
+            const victoryDescEl = document.getElementById('victory-desc');
+            const finalMovesEl = document.getElementById('final-moves');
+            const finalTimeEl = document.getElementById('final-time');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const bgParticlesContainer = document.getElementById('bg-particles-container');
+
+            let selectedCategoryId = 'mix';
+            let activeItems = [];
+            let flippedCards = [];
+            let matchedPairs = 0;
+            let moves = 0;
+            let isLocked = false;
+            let gameStarted = false;
+            let timerInterval = null;
+            let secondsElapsed = 0;
+            let isFullscreenActive = false;
+
+            let isAudioEnabled = true;
+            let audioContext = null;
+            let currentUtterance = null;
+            let currentFallbackAudio = null;
+            let speechFallbackTimer = null;
+            let statusBannerTimer = null;
+            let matchPopupTimer = null;
+            let activeSpeakingCard = null;
+            let speechRequestId = 0;
+            let lastSpokenWord = '';
+            let lastSpokenTime = 0;
+
+            function showAudioStatus(message, type = 'info', duration = 3000) {
+                if (!audioStatusBanner) return;
+                clearTimeout(statusBannerTimer);
+                audioStatusBanner.textContent = message;
+                audioStatusBanner.classList.remove('hidden', 'success', 'error');
+                if (type === 'success') audioStatusBanner.classList.add('success');
+                else if (type === 'error') audioStatusBanner.classList.add('error');
+
+                if (duration > 0) {
+                    statusBannerTimer = setTimeout(() => {
+                        audioStatusBanner.classList.add('hidden');
+                    }, duration);
+                }
+            }
+
+            function showMatchPopup(icon, word, duration = 1400) {
+                if (!matchPopup || !matchPopupCard) return;
+                clearTimeout(matchPopupTimer);
+
+                matchPopupIcon.textContent = icon;
+                matchPopupWord.textContent = word;
+
+                matchPopup.classList.add('active');
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        matchPopupCard.classList.add('show');
+                    });
+                });
+
+                matchPopupTimer = setTimeout(() => {
+                    matchPopupCard.classList.remove('show');
+                    setTimeout(() => {
+                        matchPopup.classList.remove('active');
+                    }, 280);
+                }, duration);
+            }
+
+            function setCardSpeakingState(cardEl, isSpeaking) {
+                if (activeSpeakingCard && activeSpeakingCard !== cardEl) {
+                    activeSpeakingCard.classList.remove('speaking');
+                    activeSpeakingCard = null;
+                }
+                if (!cardEl) return;
+
+                if (isSpeaking) {
+                    cardEl.classList.add('speaking');
+                    activeSpeakingCard = cardEl;
+                } else {
+                    cardEl.classList.remove('speaking');
+                    if (activeSpeakingCard === cardEl) activeSpeakingCard = null;
+                }
+            }
+
+            function unlockAudioEngine() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx && !audioContext) audioContext = new AudioCtx();
+                    if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+                } catch (e) {}
+
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.getVoices();
+                        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                    }
+                } catch (e) {}
+            }
+
+            function playSoundEffect(type) {
+                if (!isAudioEnabled) return;
+                unlockAudioEngine();
+                if (!audioContext) return;
+
+                const triggerOscillators = () => {
+                    try {
+                        const now = audioContext.currentTime;
+
+                        const compressor = audioContext.createDynamicsCompressor();
+                        compressor.threshold.setValueAtTime(-16, now);
+                        compressor.knee.setValueAtTime(12, now);
+                        compressor.ratio.setValueAtTime(8, now);
+                        compressor.attack.setValueAtTime(0.003, now);
+                        compressor.release.setValueAtTime(0.15, now);
+                        compressor.connect(audioContext.destination);
+
+                        if (type === 'mismatch') {
+                            const freqs = [220, 165];
+                            freqs.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.16;
+                                const duration = 0.18;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'sawtooth';
+                                osc2.type = 'square';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 0.5, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.45, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        } else if (type === 'match') {
+                            const notes = [523.25, 659.25, 783.99, 1046.50];
+                            notes.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.085;
+                                const duration = idx === notes.length - 1 ? 0.42 : 0.26;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'triangle';
+                                osc2.type = 'sine';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.55, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        }
+                    } catch (e) {}
+                };
+
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume().then(triggerOscillators).catch(() => {});
+                } else {
+                    triggerOscillators();
+                }
+            }
+
+            ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
+                document.addEventListener(evt, unlockAudioEngine, { once: true, passive: true });
+            });
+
+            function stopAllSpeech() {
+                speechRequestId++;
+                clearTimeout(speechFallbackTimer);
+                speechFallbackTimer = null;
+
+                try {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (e) {}
+                currentUtterance = null;
+
+                if (currentFallbackAudio) {
+                    try {
+                        currentFallbackAudio.onplay = null;
+                        currentFallbackAudio.onended = null;
+                        currentFallbackAudio.onerror = null;
+                        currentFallbackAudio.pause();
+                        currentFallbackAudio.src = '';
+                    } catch (e) {}
+                    currentFallbackAudio = null;
+                }
+            }
+
+            function getPreferredEnglishVoice() {
+                if (!('speechSynthesis' in window)) return null;
+                const voices = window.speechSynthesis.getVoices() || [];
+                return (
+                    voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))) ||
+                    voices.find(v => v.lang === 'en-GB' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Daniel'))) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-')) ||
+                    null
+                );
+            }
+
+            function playFallbackTTS(text, cardEl = null, isTest = false, reqId = speechRequestId) {
+                if (reqId !== speechRequestId) return;
+                // Se il dispositivo è completamente offline, evita di tentare la connessione esterna
+                if (!navigator.onLine) {
+                    setCardSpeakingState(cardEl, false);
+                    if (isTest) showAudioStatus('📴 Modalità Offline: attivare le voci di sistema del dispositivo per la sintesi vocale.', 'info', 4000);
+                    return;
+                }
+                try {
+                    const encoded = encodeURIComponent(text);
+                    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encoded}`;
+                    const audio = new Audio(ttsUrl);
+                    currentFallbackAudio = audio;
+
+                    audio.onplay = () => {
+                        if (reqId !== speechRequestId) { audio.pause(); return; }
+                        setCardSpeakingState(cardEl, true);
+                        if (isTest) showAudioStatus(`🔊 Audio funzionante (Stream TTS): "${text}"`, 'success', 3500);
+                    };
+
+                    audio.onended = () => {
+                        if (reqId === speechRequestId) setCardSpeakingState(cardEl, false);
+                        if (currentFallbackAudio === audio) currentFallbackAudio = null;
+                    };
+
+                    audio.onerror = () => {
+                        if (reqId === speechRequestId) {
+                            setCardSpeakingState(cardEl, false);
+                            if (isTest) showAudioStatus('⚠️ Audio bloccato o rete non disponibile.', 'error', 4000);
+                        }
+                    };
+
+                    const playPromise = audio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            if (reqId === speechRequestId) setCardSpeakingState(cardEl, false);
+                        });
+                    }
+                } catch (err) {
+                    if (reqId === speechRequestId) setCardSpeakingState(cardEl, false);
+                }
+            }
+
+            function speakWord(text, cardEl = null, isTest = false) {
+                if (!isAudioEnabled || !text) return;
+
+                const now = Date.now();
+                if (!isTest && text === lastSpokenWord && (now - lastSpokenTime) < 350) return;
+                lastSpokenWord = text;
+                lastSpokenTime = now;
+
+                unlockAudioEngine();
+                stopAllSpeech();
+                const reqId = speechRequestId;
+                setCardSpeakingState(cardEl, true);
+
+                if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+                    try {
+                        let speechStarted = false;
+                        let fallbackTriggered = false;
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        currentUtterance = utterance;
+
+                        const englishVoice = getPreferredEnglishVoice();
+                        if (englishVoice) utterance.voice = englishVoice;
+                        utterance.lang = 'en-US';
+                        utterance.rate = 0.92;
+                        utterance.pitch = 1.05;
+                        utterance.volume = 1.0;
+
+                        utterance.onstart = () => {
+                            if (reqId !== speechRequestId || fallbackTriggered) {
+                                try { window.speechSynthesis.cancel(); } catch (e) {}
+                                return;
+                            }
+                            speechStarted = true;
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            setCardSpeakingState(cardEl, true);
+                            if (isTest) showAudioStatus(`🔊 Audio funzionante (Voce Locale Offline): "${text}"`, 'success', 3500);
+                        };
+
+                        utterance.onend = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId === speechRequestId) {
+                                setCardSpeakingState(cardEl, false);
+                                currentUtterance = null;
+                            }
+                        };
+
+                        utterance.onerror = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId !== speechRequestId) return;
+                            if (!speechStarted && !fallbackTriggered) {
+                                fallbackTriggered = true;
+                                playFallbackTTS(text, cardEl, isTest, reqId);
+                            } else {
+                                setCardSpeakingState(cardEl, false);
+                            }
+                        };
+
+                        setTimeout(() => {
+                            if (reqId !== speechRequestId || fallbackTriggered) return;
+                            try {
+                                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                                window.speechSynthesis.speak(utterance);
+                            } catch (e) {
+                                if (!fallbackTriggered) {
+                                    fallbackTriggered = true;
+                                    playFallbackTTS(text, cardEl, isTest, reqId);
+                                }
+                            }
+                        }, 40);
+
+                        speechFallbackTimer = setTimeout(() => {
+                            if (reqId !== speechRequestId || speechStarted || fallbackTriggered) return;
+                            fallbackTriggered = true;
+                            try { window.speechSynthesis.cancel(); } catch (e) {}
+                            currentUtterance = null;
+                            playFallbackTTS(text, cardEl, isTest, reqId);
+                        }, 900);
+
+                        return;
+                    } catch (err) {}
+                }
+
+                playFallbackTTS(text, cardEl, isTest, reqId);
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+
+            function toggleAudio() {
+                unlockAudioEngine();
+                isAudioEnabled = !isAudioEnabled;
+
+                if (isAudioEnabled) {
+                    audioIconEl.textContent = '🔔';
+                    audioLabelEl.textContent = 'Audio ON';
+                    audioToggleBtn.classList.remove('btn-slate');
+                    audioToggleBtn.classList.add('btn-amber');
+                    showAudioStatus('🔊 Pronuncia vocale attivata!', 'success', 2500);
+                } else {
+                    stopAllSpeech();
+                    setCardSpeakingState(null, false);
+                    audioIconEl.textContent = '🔇';
+                    audioLabelEl.textContent = 'Audio OFF';
+                    audioToggleBtn.classList.remove('btn-amber');
+                    audioToggleBtn.classList.add('btn-slate');
+                    showAudioStatus('🔇 Pronuncia vocale disattivata.', 'info', 2500);
+                }
+            }
+
+            function applyFullscreenUI(active, isFallbackMode = false) {
+                isFullscreenActive = active;
+                if (active) {
+                    document.body.classList.add('is-fullscreen');
+                    fullscreenIconEl.textContent = '🡼';
+                    fullscreenLabelEl.textContent = 'Esci';
+                    fullscreenBtn.classList.remove('btn-emerald');
+                    fullscreenBtn.classList.add('btn-amber');
+                    if (isFallbackMode) showAudioStatus('⛶ Modalità schermo intero attivata.', 'info', 3000);
+                } else {
+                    document.body.classList.remove('is-fullscreen');
+                    fullscreenIconEl.textContent = '⛶';
+                    fullscreenLabelEl.textContent = 'Schermo Intero';
+                    fullscreenBtn.classList.remove('btn-amber');
+                    fullscreenBtn.classList.add('btn-emerald');
+                }
+            }
+
+            function getNativeFullscreenElement() {
+                return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+            }
+
+            async function toggleFullscreen() {
+                unlockAudioEngine();
+                const nativeFsEl = getNativeFullscreenElement();
+
+                if (isFullscreenActive || nativeFsEl) {
+                    if (nativeFsEl) {
+                        try {
+                            if (document.exitFullscreen) await document.exitFullscreen();
+                            else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                        } catch (e) {}
+                    }
+                    applyFullscreenUI(false);
+                    return;
+                }
+
+                const rootEl = document.documentElement;
+                const requestFs = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen || rootEl.mozRequestFullScreen || rootEl.msRequestFullscreen;
+
+                if (requestFs) {
+                    try {
+                        await requestFs.call(rootEl);
+                        applyFullscreenUI(true, false);
+                        return;
+                    } catch (err) {
+                        applyFullscreenUI(true, true);
+                        return;
+                    }
+                }
+                applyFullscreenUI(true, true);
+            }
+
+            ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evtName => {
+                document.addEventListener(evtName, () => {
+                    const nativeFsEl = getNativeFullscreenElement();
+                    if (!nativeFsEl && isFullscreenActive) applyFullscreenUI(false);
+                    else if (nativeFsEl && !isFullscreenActive) applyFullscreenUI(true, false);
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && isFullscreenActive && !getNativeFullscreenElement()) applyFullscreenUI(false);
+            });
+
+            function createBackgroundParticles() {
+                bgParticlesContainer.innerHTML = '';
+                const symbols = ['✦', '★', '◆', '•'];
+                for (let i = 0; i < 20; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'bg-particle';
+                    el.textContent = symbols[i % symbols.length];
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.fontSize = `${Math.random() * 12 + 9}px`;
+                    el.style.animationDuration = `${Math.random() * 10 + 9}s`;
+                    el.style.animationDelay = `${Math.random() * 6}s`;
+                    bgParticlesContainer.appendChild(el);
+                }
+            }
+
+            function shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            function formatTime(totalSeconds) {
+                const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+                const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+                return `${minutes}:${seconds}`;
+            }
+
+            function startTimer() {
+                if (gameStarted) return;
+                gameStarted = true;
+                timerInterval = setInterval(() => {
+                    secondsElapsed++;
+                    timerDisplayEl.textContent = formatTime(secondsElapsed);
+                }, 1000);
+            }
+
+            function resetTimer() {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                gameStarted = false;
+                secondsElapsed = 0;
+                timerDisplayEl.textContent = '00:00';
+            }
+
+            function updateStats() {
+                pairsCountEl.textContent = `${matchedPairs} / ${PAIRS_PER_GAME}`;
+                movesCountEl.textContent = moves;
+            }
+
+            function createCardElement(item, index) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.name = item.name;
+                card.dataset.icon = item.icon;
+                card.dataset.index = index;
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-label', 'Carta coperta');
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <span class="front-icon" aria-hidden="true">
+                                <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice">
+                                    <rect width="60" height="30" fill="#012169"/>
+                                    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#ffffff" stroke-width="6"/>
+                                    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2.5"/>
+                                    <path d="M30,0 v30 M0,15 h60" stroke="#ffffff" stroke-width="10"/>
+                                    <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="card-back">
+                            <div class="emoji-wrapper">
+                                <span class="card-emoji">${item.icon}</span>
+                                <span class="speaker-badge" aria-hidden="true">🔊</span>
+                            </div>
+                            <span class="card-label">${item.name}</span>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => handleCardClick(card));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleCardClick(card);
+                    }
+                });
+
+                return card;
+            }
+
+            function handleCardClick(card) {
+                if (card.classList.contains('flipped') || card.classList.contains('matched')) {
+                    speakWord(card.dataset.name, card);
+                    return;
+                }
+                if (isLocked) return;
+                if (!gameStarted) startTimer();
+
+                card.classList.add('flipped');
+                card.setAttribute('aria-label', `Carta scoperta: ${card.dataset.name}`);
+                speakWord(card.dataset.name, card);
+                flippedCards.push(card);
+
+                if (flippedCards.length === 2) {
+                    moves++;
+                    updateStats();
+                    checkForMatch();
+                }
+            }
+
+            function checkForMatch() {
+                isLocked = true;
+                const [card1, card2] = flippedCards;
+                const isMatch = card1.dataset.name === card2.dataset.name;
+
+                if (isMatch) {
+                    setTimeout(() => {
+                        card1.classList.add('matched');
+                        card2.classList.add('matched');
+                        flippedCards = [];
+                        matchedPairs++;
+                        updateStats();
+                        playSoundEffect('match');
+                        showMatchPopup(card1.dataset.icon, card1.dataset.name, 1400);
+                        isLocked = false;
+
+                        if (matchedPairs === PAIRS_PER_GAME) handleVictory();
+                    }, 1200);
+                } else {
+                    setTimeout(() => {
+                        card1.classList.add('mismatch');
+                        card2.classList.add('mismatch');
+                        playSoundEffect('mismatch');
+                    }, 1200);
+
+                    setTimeout(() => {
+                        card1.classList.remove('flipped', 'mismatch');
+                        card2.classList.remove('flipped', 'mismatch');
+                        card1.setAttribute('aria-label', 'Carta coperta');
+                        card2.setAttribute('aria-label', 'Carta coperta');
+                        flippedCards = [];
+                        isLocked = false;
+                    }, 1850);
+                }
+            }
+
+            function handleVictory() {
+                clearInterval(timerInterval);
+                finalMovesEl.textContent = moves;
+                finalTimeEl.textContent = formatTime(secondsElapsed);
+                const activeCategory = CATEGORIES[selectedCategoryId] || CATEGORIES.mix;
+                if (victoryDescEl) {
+                    victoryDescEl.textContent = `Hai abbinato tutte le 15 coppie del tema "${activeCategory.name}" e ripassato i vocaboli in inglese!`;
+                }
+
+                setTimeout(() => {
+                    speakWord('Awesome job! You matched all words!');
+                    victoryModal.classList.add('active');
+                    requestAnimationFrame(() => victoryCard.classList.add('show'));
+                }, 400);
+            }
+
+            function hideVictoryModal() {
+                victoryCard.classList.remove('show');
+                setTimeout(() => {
+                    victoryModal.classList.remove('active');
+                }, 200);
+            }
+
+            function renderCategorySelector() {
+                categoryGrid.innerHTML = '';
+                Object.values(CATEGORIES).forEach(cat => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'category-card' + (cat.id === selectedCategoryId ? ' selected' : '');
+                    card.setAttribute('role', 'radio');
+                    card.setAttribute('aria-checked', cat.id === selectedCategoryId ? 'true' : 'false');
+                    card.innerHTML = `
+                        <span class="category-emoji">${cat.icon}</span>
+                        <span class="category-name">${cat.name}</span>
+                        <span class="category-sub">${cat.sub}</span>
+                    `;
+                    card.addEventListener('click', () => {
+                        selectedCategoryId = cat.id;
+                        renderCategorySelector();
+                        startGameBtn.textContent = `Inizia con "${cat.name}" 🚀`;
+                    });
+                    categoryGrid.appendChild(card);
+                });
+            }
+
+            function openCategorySelector() {
+                stopAllSpeech();
+                setCardSpeakingState(null, false);
+                hideVictoryModal();
+                resetTimer();
+                renderCategorySelector();
+                startOverlay.classList.remove('hidden');
+            }
+
+            function initGame() {
+                unlockAudioEngine();
+                stopAllSpeech();
+                setCardSpeakingState(null, false);
+                hideVictoryModal();
+                startOverlay.classList.add('hidden');
+                resetTimer();
+
+                const activeCategory = CATEGORIES[selectedCategoryId] || CATEGORIES.mix;
+                currentCategoryIconEl.textContent = activeCategory.icon;
+                currentCategoryLabelEl.textContent = activeCategory.name;
+
+                activeItems = shuffleArray(activeCategory.items).slice(0, PAIRS_PER_GAME);
+                flippedCards = [];
+                matchedPairs = 0;
+                moves = 0;
+                isLocked = false;
+                updateStats();
+
+                const deck = shuffleArray([...activeItems, ...activeItems]);
+                gameBoard.innerHTML = '';
+                deck.forEach((item, index) => gameBoard.appendChild(createCardElement(item, index)));
+            }
+
+            function downloadStandaloneFile() {
+                try {
+                    const clone = document.documentElement.cloneNode(true);
+                    const cloneBody = clone.querySelector('body');
+                    if (cloneBody) cloneBody.classList.remove('is-fullscreen');
+                    const cloneDownloadBtn = clone.querySelector('#open-external-btn');
+                    if (cloneDownloadBtn) cloneDownloadBtn.remove();
+                    const cloneBoard = clone.querySelector('#game-board');
+                    if (cloneBoard) cloneBoard.innerHTML = '';
+                    const cloneCatGrid = clone.querySelector('#category-grid');
+                    if (cloneCatGrid) cloneCatGrid.innerHTML = '';
+                    const cloneStart = clone.querySelector('#start-overlay');
+                    if (cloneStart) cloneStart.classList.remove('hidden');
+                    const cloneStartBtn = clone.querySelector('#start-game-btn');
+                    if (cloneStartBtn) cloneStartBtn.textContent = 'Inizia con "Mix Completo" 🚀';
+                    const cloneCatIcon = clone.querySelector('#current-category-icon');
+                    if (cloneCatIcon) cloneCatIcon.textContent = '🌍';
+                    const cloneCatLabel = clone.querySelector('#current-category-label');
+                    if (cloneCatLabel) cloneCatLabel.textContent = 'Mix Completo';
+                    const cloneBg = clone.querySelector('#bg-particles-container');
+                    if (cloneBg) cloneBg.innerHTML = '';
+                    const cloneBanner = clone.querySelector('#audio-status-banner');
+                    if (cloneBanner) {
+                        cloneBanner.classList.add('hidden');
+                        cloneBanner.textContent = '';
+                    }
+
+                    const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+                    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                    const blobUrl = URL.createObjectURL(blob);
+
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = blobUrl;
+                    downloadLink.download = 'english-memory-offline.html';
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+
+                    showAudioStatus('📥 File "english-memory-offline.html" scaricato senza il pulsante Salva Offline!', 'success', 4500);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                } catch (err) {
+                    showAudioStatus('⚠️ Usa il pulsante Scarica dell\'editor in alto a destra.', 'error', 4000);
+                }
+            }
+
+            if (openExternalBtn) openExternalBtn.addEventListener('click', downloadStandaloneFile);
+            startGameBtn.addEventListener('click', initGame);
+            changeCategoryBtn.addEventListener('click', openCategorySelector);
+            modalChangeCatBtn.addEventListener('click', openCategorySelector);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            testAudioBtn.addEventListener('click', () => {
+                if (!isAudioEnabled) toggleAudio();
+                speakWord('Ready to learn English!', null, true);
+            });
+            audioToggleBtn.addEventListener('click', toggleAudio);
+            restartBtn.addEventListener('click', initGame);
+            playAgainBtn.addEventListener('click', initGame);
+
+            renderCategorySelector();
+            createBackgroundParticles();
+        });
+    </script>
+
+</body></html>

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="English Mini-Games: 6 giochi didattici gratuiti per allenare vocabolario, pronuncia, ortografia e grammatica inglese attraverso 9 categorie tematiche.">
+    <base target="_self">
+    <title>English Mini-Games | Impara l'Inglese Giocando</title>
+    <!-- =====================================================================
+         FUTURO CODICE PUBBLICITARIO (es. Google AdSense Script Globale)
+         Incolla qui lo script <script async src="..."> quando il sito sarà approvato
+    ====================================================================== -->
+    <style>
+        /* Reset e Variabili di Design (100% autonomo, zero dipendenze esterne) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-subtle: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --emerald: #059669;
+            --sky: #0284c7;
+            --amber: #d97706;
+            --rose: #e11d48;
+            --teal: #0d9488;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Barra di Navigazione Superiore */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .nav-container {
+            max-width: 74rem;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #1e1b4b;
+        }
+
+        .brand-logo {
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .nav-link {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.65rem;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .nav-link:hover {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: radial-gradient(circle at top right, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+            color: #ffffff;
+            padding: 2.75rem 1.25rem 3.25rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-inner {
+            max-width: 54rem;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(165, 180, 252, 0.4);
+            color: #e0e7ff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.35rem 0.95rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.9rem, 4vw, 2.85rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 0.85rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 span {
+            color: #fde68a;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            color: #cbd5e1;
+            max-width: 42rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* Barra dei 9 Temi Comuni */
+        .themes-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.45rem;
+            max-width: 48rem;
+            margin: 0 auto;
+        }
+
+        .theme-tag {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        /* Contenitore Principale */
+        .main-wrapper {
+            max-width: 74rem;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem 3rem;
+            flex: 1;
+        }
+
+        /* Spazi Pubblicitari Predisposti */
+        .ad-slot {
+            width: 100%;
+            max-width: 970px;
+            min-height: 96px;
+            margin: 0 auto 2rem;
+            background: #f1f5f9;
+            border: 2px dashed #cbd5e1;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            color: #64748b;
+            transition: all 0.2s ease;
+        }
+
+        .ad-slot.bottom-ad {
+            margin-top: 2.5rem;
+            margin-bottom: 0;
+        }
+
+        .ad-slot-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+        }
+
+        .ad-slot-info {
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        /* Intestazioni di Sezione */
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        .section-subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        /* Griglia dei 6 Giochi */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.35rem;
+        }
+
+        @media (min-width: 640px) {
+            .games-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .games-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: 1.35rem;
+            padding: 1.45rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.15rem;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 35px -10px rgba(79, 70, 229, 0.16);
+            border-color: #a5b4fc;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .game-icon-box {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .icon-indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+        .icon-sky    { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+        .icon-amber  { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .icon-rose   { background: linear-gradient(135deg, #e11d48, #fb7185); }
+        .icon-violet { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .icon-teal   { background: linear-gradient(135deg, #0d9488, #2dd4bf); }
+
+        .skill-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+
+        .game-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 0.85rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .game-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-top: 0.85rem;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .play-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--primary);
+            transition: gap 0.15s;
+        }
+
+        .game-card:hover .play-cta {
+            gap: 0.6rem;
+            color: var(--primary-dark);
+        }
+
+        /* Sezione Didattica & SEO */
+        .info-section {
+            margin-top: 3rem;
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 1.5rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.05);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .info-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .info-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.25rem;
+        }
+
+        .info-item-icon {
+            font-size: 1.65rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-item h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 0.35rem;
+        }
+
+        .info-item p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 2rem 1.25rem;
+            margin-top: auto;
+            border-top: 1px solid #1e293b;
+        }
+
+        .footer-inner {
+            max-width: 74rem;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .footer-links a,
+        .footer-links button {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .footer-links a:hover,
+        .footer-links button:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        /* Modale Anteprima Privacy & Cookie Policy */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            max-width: 36rem;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 1.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            border: 2px solid #cbd5e1;
+        }
+
+        .modal-box h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-box p {
+            font-size: 0.9rem;
+            color: #334155;
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-close {
+            margin-top: 0.75rem;
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra di Navigazione -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-logo" aria-hidden="true">🎓</div>
+                <div>English <span>Mini-Games</span></div>
+            </a>
+
+            <nav class="nav-actions" aria-label="Menu principale">
+                <a href="#giochi" class="nav-link">I 6 Giochi</a>
+                <a href="#metodo" class="nav-link">Come Funziona</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Sezione Hero -->
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-badge">IMPARA L'INGLESE GIOCANDO • 100% GRATUITO</div>
+            <h1>Allena Vocabolario, Ascolto e <span>Grammatica Inglese</span></h1>
+            <p>
+                Scegli uno dei 6 mini-giochi interattivi con pronuncia audio integrata. Tutti i giochi condividono 9 categorie tematiche selezionabili prima di ogni partita.
+            </p>
+            <div class="themes-strip" aria-label="Categorie disponibili nei giochi">
+                <span class="theme-tag">🌍 Mix Completo</span>
+                <span class="theme-tag">🍔 Cibo &amp; Bevande</span>
+                <span class="theme-tag">✈️ Viaggi &amp; Vacanze</span>
+                <span class="theme-tag">🏙️ Città &amp; Trasporti</span>
+                <span class="theme-tag">💻 Tech &amp; Scuola</span>
+                <span class="theme-tag">🏀 Sport &amp; Hobby</span>
+                <span class="theme-tag">🎯 Tempo Libero</span>
+                <span class="theme-tag">🧍 Parti del Corpo</span>
+                <span class="theme-tag">🎄 Natale</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenuto Principale -->
+    <main class="main-wrapper">
+
+        <!-- Banner Pubblicitario Superiore -->
+        <aside id="ad-slot-top" class="ad-slot" aria-label="Spazio pubblicitario superiore">
+            <span class="ad-slot-label">Spazio Pubblicitario Predisposto (Top Banner • 728x90 / Responsive)</span>
+            <span class="ad-slot-info">Area riservata ad altezza fissa per evitare spostamenti del layout (Zero CLS)</span>
+        </aside>
+
+        <!-- Griglia dei 6 Giochi -->
+        <section id="giochi" aria-labelledby="giochi-heading">
+            <div class="section-header">
+                <div>
+                    <h2 id="giochi-heading" class="section-title">Scegli la tua sfida</h2>
+                    <p class="section-subtitle">Clicca su un gioco per avviarlo subito nel browser (PC, tablet o smartphone)</p>
+                </div>
+            </div>
+
+            <div class="games-grid">
+                <!-- 1. English Memory -->
+                <a href="games/memory.html" class="game-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-indigo" aria-hidden="true">🃏</div>
+                            <span class="skill-badge">Memoria &amp; Vocabolario</span>
+                        </div>
+                        <h3 class="game-title">English Memory</h3>
+                        <p class="game-desc">
+                            Gira le carte e abbina ogni figura alla parola inglese corrispondente ascoltandone la pronuncia.
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-cta">Gioca ora <span>→</span></span>
+                    </div>
+                </a>
+
+                <!-- 2. Listen & Catch -->
+                <a href="games/listen-catch.html" class="game-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-sky" aria-hidden="true">🎧</div>
+                            <span class="skill-badge">Ascolto &amp; Riflessi</span>
+                        </div>
+                        <h3 class="game-title">Listen &amp; Catch</h3>
+                        <p class="game-desc">
+                            Ascolta attentamente la voce in inglese e clicca il più velocemente possibile sull'immagine giusta.
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-cta">Gioca ora <span>→</span></span>
+                    </div>
+                </a>
+
+                <!-- 3. Spelling Scramble -->
+                <a href="games/spelling.html" class="game-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-amber" aria-hidden="true">🔤</div>
+                            <span class="skill-badge">Ortografia (Spelling)</span>
+                        </div>
+                        <h3 class="game-title">Spelling Scramble</h3>
+                        <p class="game-desc">
+                            Osserva l'icona, ascolta il vocabolo e riordina le tessere delle lettere per scriverlo senza errori.
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-cta">Gioca ora <span>→</span></span>
+                    </div>
+                </a>
+
+                <!-- 4. True or False Blitz -->
+                <a href="games/true-false.html" class="game-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-rose" aria-hidden="true">⚡</div>
+                            <span class="skill-badge">Velocità &amp; Lettura</span>
+                        </div>
+                        <h3 class="game-title">True or False Blitz</h3>
+                        <p class="game-desc">
+                            Sfida contro il tempo: l'immagine mostrata corrisponde davvero alla parola inglese scritta?
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-cta">Gioca ora <span>→</span></span>
+                    </div>
+                </a>
+
+                <!-- 5. Word Pop -->
+                <a href="games/word-pop.html" class="game-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-violet" aria-hidden="true">🎈</div>
+                            <span class="skill-badge">Deduzione &amp; Lettere</span>
+                        </div>
+                        <h3 class="game-title">Word Pop</h3>
+                        <p class="game-desc">
+                            Scopri il vocabolo nascosto lettera dopo lettera prima che scoppino tutti i palloncini colorati.
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-cta">Gioca ora <span>→</span></span>
+                    </div>
+                </a>
+
+                <!-- 6. Sentence Builder -->
+                <a href="games/sentence-builder.html" class="game-card">
+                    <div>
+                        <div class="card-top">
+                            <div class="game-icon-box icon-teal" aria-hidden="true">🧩</div>
+                            <span class="skill-badge">Grammatica &amp; Frasi</span>
+                        </div>
+                        <h3 class="game-title">Sentence Builder</h3>
+                        <p class="game-desc">
+                            Ascolta la frase in inglese, leggi la traduzione e riordina i blocchi di parole nella sequenza esatta.
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="play-cta">Gioca ora <span>→</span></span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Sezione Didattica & SEO -->
+        <section id="metodo" class="info-section" aria-labelledby="metodo-heading">
+            <h2 id="metodo-heading" class="section-title">Come funziona il metodo English Mini-Games</h2>
+            <p class="section-subtitle" style="margin-top: 0.25rem;">
+                Una piattaforma progettata per studenti, ragazzi e autodidatti che vogliono esercitarsi in brevi sessioni quotidiane.
+            </p>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-item-icon" aria-hidden="true">🔊</div>
+                    <h3>Pronuncia Audio Integrata</h3>
+                    <p>
+                        Ogni parola e ogni frase viene pronunciata in inglese tramite sintesi vocale nativa, associando subito suono, immagine e scrittura.
+                    </p>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon" aria-hidden="true">🗂️</div>
+                    <h3>9 Macrocategorie Tematiche</h3>
+                    <p>
+                        Puoi esercitarti su un argomento specifico (Cibo, Viaggi, Città, Tech, Sport, Corpo Umano, Natale) oppure affrontare il Mix Completo.
+                    </p>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon" aria-hidden="true">🛡️</div>
+                    <h3>Sicuro, Veloce e Senza Account</h3>
+                    <p>
+                        Nessuna registrazione richiesta e nessun dato personale salvato su server esterni: apri la pagina e inizi subito a giocare.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Banner Pubblicitario Inferiore -->
+        <aside id="ad-slot-bottom" class="ad-slot bottom-ad" aria-label="Spazio pubblicitario inferiore">
+            <span class="ad-slot-label">Spazio Pubblicitario Predisposto (Bottom Banner • 728x90 / Responsive)</span>
+            <span class="ad-slot-info">Posizionato a distanza di sicurezza dai controlli di gioco (conforme alle policy AdSense)</span>
+        </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-inner">
+            <div>© 2026 English Mini-Games • Portale Didattico Gratuito</div>
+            <div class="footer-links">
+                <a href="#giochi">Giochi</a>
+                <a href="#metodo">Metodo</a>
+                <button type="button" id="open-privacy-btn">Privacy &amp; Cookie Policy</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modale Privacy & Cookie Policy -->
+    <div id="privacy-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+        <div class="modal-box">
+            <h2 id="privacy-title">Privacy &amp; Cookie Policy</h2>
+            <p>
+                <strong>1. Nessuna raccolta di dati personali:</strong> Questo sito web non richiede registrazione e non raccoglie nomi, indirizzi email o dati sensibili degli utenti durante l'utilizzo dei giochi didattici.
+            </p>
+            <p>
+                <strong>2. Sintesi Vocale e Risorse Locali:</strong> L'audio delle parole e delle frasi in inglese utilizza le API integrate nel browser dell'utente.
+            </p>
+            <p>
+                <strong>3. Cookie e Pubblicità (Futura attivazione):</strong> Quando verranno attivati circuiti pubblicitari di terze parti (es. Google AdSense), questi potrebbero utilizzare cookie o identificatori anonimi per mostrare annunci pertinenti, previo consenso esplicito tramite banner CMP conforme al GDPR europeo.
+            </p>
+            <button type="button" id="close-privacy-btn" class="modal-close">Ho capito, chiudi</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const privacyModal = document.getElementById('privacy-modal');
+            const openPrivacyBtn = document.getElementById('open-privacy-btn');
+            const closePrivacyBtn = document.getElementById('close-privacy-btn');
+
+            openPrivacyBtn.addEventListener('click', () => {
+                privacyModal.classList.add('open');
+            });
+
+            closePrivacyBtn.addEventListener('click', () => {
+                privacyModal.classList.remove('open');
+            });
+
+            privacyModal.addEventListener('click', (e) => {
+                if (e.target === privacyModal) {
+                    privacyModal.classList.remove('open');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
