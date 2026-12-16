@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auxiliary Duel | ParolòMiniGames</title>
+    <link rel="icon" href="../ico.svg" type="image/svg+xml">
+    <style>
+        /* Reset e Variabili Immagine Coordinata ParolòMiniGames */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --brand-purple: #4b39ef;
+            --brand-purple-dark: #3524c7;
+            --brand-purple-light: #ebe8ff;
+            --brand-orange: #ffa71a;
+            --brand-orange-dark: #d98200;
+            --brand-navy: #1d174c;
+            --brand-coral: #f45d7e;
+            --brand-cyan: #0ea5e9;
+            --brand-mint: #10b981;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            max-width: 100vw;
+            max-height: 100dvh;
+            overflow: hidden !important;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(145deg, #4b39ef 0%, #2f229e 52%, #1d174c 100%);
+            color: var(--brand-navy);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.45rem 0.65rem;
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            body { padding: 0.6rem 1rem; }
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Intestazione con Marchio, Logotipo e Controlli */
+        #game-header {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 74rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border-radius: 1.15rem;
+            box-shadow: 0 6px 0 rgba(29, 23, 76, 0.35);
+            border: 2.5px solid var(--brand-purple-light);
+            padding: 0.45rem 0.85rem;
+            margin-bottom: 0.45rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+        }
+
+        @media (min-width: 1024px) {
+            #game-header {
+                flex-direction: row;
+                padding: 0.45rem 1rem;
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .brand-marchio {
+            height: 4rem;
+            width: auto;
+            max-width: 5rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .brand-logotipo {
+            height: 3.5rem;
+            width: auto;
+            max-width: 20rem;
+            display: block;
+            object-fit: contain;
+        }
+
+        .game-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #d4ceff;
+            font-size: 0.82rem;
+            font-weight: 900;
+            padding: 0.32rem 0.75rem;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
+        }
+
+        /* Controlli e Statistiche */
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 0.45rem 0.72rem;
+            border-radius: 0.8rem;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 0 rgba(29, 23, 76, 0.16);
+            cursor: pointer;
+            transition: transform 0.14s, background-color 0.14s, box-shadow 0.14s;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(29, 23, 76, 0.16);
+        }
+
+        .btn-home {
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border-color: #c8c1ff;
+        }
+        .btn-home:hover { background: #dcd6ff; }
+
+        .btn-amber {
+            background: #fff3db;
+            color: #9a5800;
+            border-color: var(--brand-orange);
+        }
+        .btn-amber:hover { background: #ffe5b3; }
+
+        .btn-mint {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #34d399;
+        }
+        .btn-mint:hover { background: #a7f3d0; }
+
+        .btn-primary {
+            background: var(--brand-orange);
+            color: var(--brand-navy);
+            border-color: #e08b00;
+            padding: 0.48rem 0.85rem;
+        }
+        .btn-primary:hover { background: #ffb53d; }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #f6f5ff;
+            padding: 0.4rem 0.65rem;
+            border-radius: 0.8rem;
+            border: 2px solid #e0dcff;
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--brand-purple);
+        }
+
+        .stat-value {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-value.green { color: #059669; }
+        .stat-value.amber { color: var(--brand-orange-dark); }
+
+        /* Area Principale Auxiliary Duel */
+        #game-main {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 74rem;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .blitz-arena {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            border: 3px solid var(--brand-orange);
+            box-shadow: 0 10px 0 rgba(29, 23, 76, 0.45);
+            padding: 0.65rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        /* Barra del tempo */
+        .timer-track {
+            width: 100%;
+            height: 0.68rem;
+            background: var(--brand-purple-light);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1.5px solid #d4ceff;
+            flex-shrink: 0;
+        }
+
+        #round-timer-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-mint), var(--brand-cyan));
+            border-radius: 999px;
+            transition: width 0.08s linear, background-color 0.2s;
+        }
+        #round-timer-bar.warning { background: linear-gradient(90deg, var(--brand-orange), #fbbf24); }
+        #round-timer-bar.danger { background: linear-gradient(90deg, var(--brand-coral), #ef4444); }
+
+        /* Carta Centrale Domanda + Indizio */
+        .stimulus-stage {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            max-width: 48rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            background: linear-gradient(180deg, #f8f7ff 0%, #ebe8ff 100%);
+            border: 2.5px solid #d4ceff;
+            border-radius: 1.35rem;
+            padding: 0.6rem 1.2rem;
+            box-shadow: inset 0 2px 6px rgba(29, 23, 76, 0.05);
+            transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+            text-align: center;
+        }
+
+        .stimulus-stage.correct-flash {
+            border-color: var(--brand-mint);
+            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            transform: scale(1.015);
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .stimulus-stage.wrong-flash {
+            border-color: var(--brand-coral);
+            background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+            animation: wrongShake 0.4s ease-in-out;
+        }
+
+        .top-cue-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .stimulus-emoji {
+            font-size: clamp(2.1rem, 5.5vh, 3.2rem);
+            line-height: 1;
+            filter: drop-shadow(0 4px 8px rgba(29, 23, 76, 0.16));
+            user-select: none;
+        }
+
+        .audio-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #ffffff;
+            color: var(--brand-purple);
+            border: 2px solid var(--brand-purple);
+            border-bottom-width: 3.5px;
+            border-radius: 999px;
+            padding: 0.3rem 0.85rem;
+            font-size: 0.82rem;
+            font-weight: 900;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.14s, background-color 0.14s;
+        }
+        .audio-pill-btn:hover {
+            background: var(--brand-purple-light);
+            transform: scale(1.04);
+        }
+        .audio-pill-btn:active { transform: scale(0.96); }
+
+        .sentence-card {
+            background: #ffffff;
+            border: 2.5px solid var(--brand-purple);
+            border-bottom-width: 5px;
+            border-radius: 1.15rem;
+            padding: 0.55rem 1.25rem;
+            box-shadow: 0 6px 16px -4px rgba(75, 57, 239, 0.22);
+            width: 100%;
+            max-width: 42rem;
+        }
+
+        #displayed-sentence {
+            font-size: clamp(1.15rem, 3.2vh, 1.75rem);
+            font-weight: 900;
+            color: var(--brand-navy);
+            line-height: 1.3;
+        }
+
+        .blank-slot {
+            display: inline-block;
+            min-width: 4.5rem;
+            padding: 0 0.45rem;
+            margin: 0 0.15rem;
+            background: #fffbeb;
+            color: var(--brand-orange-dark);
+            border: 2.5px dashed var(--brand-orange);
+            border-radius: 0.65rem;
+            text-align: center;
+        }
+
+        .blank-slot.filled-correct {
+            background: #ecfdf5;
+            color: #059669;
+            border-style: solid;
+            border-color: var(--brand-mint);
+        }
+
+        .clue-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: clamp(0.85rem, 2vh, 1rem);
+            font-weight: 800;
+            color: var(--brand-purple);
+            background: rgba(255, 255, 255, 0.92);
+            padding: 0.28rem 0.95rem;
+            border-radius: 999px;
+            border: 2px solid #c7bfff;
+            box-shadow: 0 2px 6px rgba(75, 57, 239, 0.1);
+        }
+
+        /* Griglia 6 Pulsanti Ausiliari (2x3 su mobile, 3x2 su tablet/desktop) */
+        .aux-choices-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.55rem;
+            width: 100%;
+            max-width: 48rem;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 640px) {
+            .aux-choices-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .btn-choice {
+            background: #ffffff;
+            border: 2.5px solid #c7bfff;
+            border-bottom: 4.5px solid var(--brand-purple);
+            border-radius: 0.95rem;
+            padding: 0.52rem 0.45rem;
+            font-size: clamp(1rem, 2.3vh, 1.25rem);
+            font-weight: 900;
+            color: var(--brand-navy);
+            cursor: pointer;
+            transition: transform 0.12s, background-color 0.12s, border-color 0.12s;
+            font-family: inherit;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.08rem;
+        }
+
+        .btn-choice-sub {
+            font-size: 0.64rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--brand-purple);
+        }
+
+        .btn-choice:hover:not(:disabled) {
+            background: var(--brand-purple-light);
+            border-color: var(--brand-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-choice:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        .btn-choice:disabled {
+            cursor: default;
+        }
+
+        .btn-choice.choice-correct {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #065f46;
+            border-bottom-color: #064e3b;
+            color: #ffffff;
+        }
+        .btn-choice.choice-correct .btn-choice-sub { color: #d1fae5; }
+
+        .btn-choice.choice-wrong {
+            background: linear-gradient(135deg, #f45d7e, #e11d48);
+            border-color: #9f1239;
+            border-bottom-color: #881337;
+            color: #ffffff;
+            opacity: 0.85;
+        }
+        .btn-choice.choice-wrong .btn-choice-sub { color: #ffe4e6; }
+
+        /* Pop-up Risposta */
+        #feedback-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            pointer-events: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        #feedback-popup.active {
+            display: flex !important;
+        }
+
+        #feedback-popup-card {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            padding: 1.35rem 2rem;
+            border-radius: 1.6rem;
+            box-shadow: 0 25px 60px -10px rgba(0,0,0,0.65);
+            border: 4px solid var(--brand-orange);
+            text-align: center;
+            max-width: 92vw;
+            width: 32rem;
+            transform: scale(0.75);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s;
+        }
+        #feedback-popup-card.wrong-style {
+            background: linear-gradient(135deg, #f45d7e, #be123c);
+            border-color: #fecdd3;
+        }
+        #feedback-popup-card.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+        #feedback-popup-icon { font-size: 2.8rem; margin-bottom: 0.15rem; }
+        #feedback-popup-title { font-size: 1.55rem; font-weight: 900; color: #ffdf9e; }
+        #feedback-popup-word {
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin-top: 0.35rem;
+            background: rgba(29, 23, 76, 0.42);
+            padding: 0.4rem 1.15rem;
+            border-radius: 999px;
+            display: inline-block;
+            letter-spacing: 0.01em;
+        }
+        #feedback-popup-sub {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: 0.55rem;
+            color: #ffffff;
+            line-height: 1.35;
+        }
+
+        /* Schermata Iniziale */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(29, 23, 76, 0.88);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+        }
+
+        .start-card {
+            background: #ffffff;
+            border-radius: 1.65rem;
+            max-width: 35rem;
+            width: 100%;
+            padding: 1.45rem;
+            text-align: center;
+            border: 3.5px solid var(--brand-orange);
+            box-shadow: 0 12px 0 rgba(29, 23, 76, 0.6), 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            max-height: 95dvh;
+            overflow-y: auto;
+        }
+
+        .start-top-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .start-marchio {
+            height: 3.2rem;
+            width: auto;
+        }
+
+        .start-logotipo {
+            height: 2.3rem;
+            width: auto;
+        }
+
+        .start-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            font-weight: 900;
+            font-size: 0.75rem;
+            padding: 0.28rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 0.35rem;
+            border: 1.5px solid #c7bfff;
+        }
+
+        .start-title {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+            margin-bottom: 0.3rem;
+        }
+
+        .start-desc {
+            color: #4b5563;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            margin-bottom: 0.9rem;
+        }
+
+        .example-trio-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            background: #f6f5ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 1rem;
+            padding: 0.65rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .example-col-tag {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--brand-purple);
+        }
+
+        .example-col-val {
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+        }
+
+        .length-label {
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--brand-purple);
+            margin-bottom: 0.45rem;
+            text-align: left;
+        }
+
+        .length-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .length-card {
+            background: #f8f7ff;
+            border: 2px solid #dcd8ff;
+            border-radius: 0.95rem;
+            padding: 0.55rem 0.4rem;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 3px 0 #e0dcff;
+            transition: transform 0.14s, border-color 0.14s, background-color 0.14s;
+        }
+
+        .length-card:hover {
+            border-color: var(--brand-purple);
+            background: var(--brand-purple-light);
+        }
+
+        .length-card.selected {
+            background: linear-gradient(180deg, #fff7e6 0%, #ffe6b3 100%);
+            border-color: var(--brand-orange);
+            box-shadow: 0 4px 0 var(--brand-orange-dark);
+            transform: scale(1.02);
+        }
+
+        .length-num {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--brand-navy);
+        }
+
+        .length-sub {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .rules-list {
+            text-align: left;
+            background: #f8f7ff;
+            border: 1.5px solid #dcd8ff;
+            border-radius: 0.95rem;
+            padding: 0.65rem 0.85rem;
+            margin-bottom: 0.95rem;
+            font-size: 0.79rem;
+            color: #374151;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .start-actions-row {
+            display: flex;
+            gap: 0.55rem;
+            align-items: stretch;
+        }
+
+        .btn-back-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            background: var(--brand-purple-light);
+            color: var(--brand-purple);
+            border: 2px solid #c7bfff;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 0.85rem 1rem;
+            border-radius: 0.95rem;
+            box-shadow: 0 5px 0 #c7bfff;
+            transition: transform 0.14s, background-color 0.14s;
+        }
+        .btn-back-home:hover { background: #dcd6ff; }
+        .btn-back-home:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c7bfff;
+        }
+
+        .btn-start-game {
+            flex: 1;
+            background: linear-gradient(135deg, #4b39ef, #6554ff);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 0.85rem 1.25rem;
+            border-radius: 0.95rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--brand-purple-dark);
+            transition: transform 0.14s, filter 0.14s;
+            font-family: inherit;
+        }
+        .btn-start-game:hover { filter: brightness(1.08); }
+        .btn-start-game:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--brand-purple-dark);
+        }
+
+        /* Modale Fine Partita */
+        #gameover-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(29, 23, 76, 0.78);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        #gameover-modal.active {
+            display: flex !important;
+        }
+
+        #gameover-card {
+            background: white;
+            border-radius: 1.65rem;
+            box-shadow: 0 10px 0 var(--brand-purple), 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            max-width: 28rem;
+            width: 100%;
+            padding: 1.6rem;
+            text-align: center;
+            border: 3.5px solid var(--brand-orange);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: transform 0.25s, opacity 0.25s;
+        }
+        #gameover-card.show { transform: scale(1); opacity: 1; }
+
+        .gameover-icon {
+            width: 4rem;
+            height: 4rem;
+            background: var(--brand-purple-light);
+            border-radius: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin: 0 auto 0.75rem;
+            border: 2px solid #c7bfff;
+        }
+
+        .gameover-title { font-size: 1.7rem; font-weight: 900; color: var(--brand-navy); margin-bottom: 0.35rem; }
+        .gameover-desc { color: #4b5563; font-size: 0.9rem; margin-bottom: 1rem; }
+
+        .gameover-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+            background: #f6f5ff;
+            padding: 0.85rem;
+            border-radius: 1.1rem;
+            margin-bottom: 1.1rem;
+            border: 2px solid #e0dcff;
+        }
+
+        /* Particelle decorative sullo sfondo */
+        @keyframes floatBg {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.28; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.06; }
+        }
+        .bg-particle {
+            position: fixed;
+            top: -10vh;
+            color: var(--brand-orange);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBg linear infinite;
+            font-weight: 800;
+        }
+
+        /* Modalità Schermo Intero */
+        body.is-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            z-index: 9999 !important;
+            padding: 0.4rem 0.65rem !important;
+            overflow: hidden !important;
+        }
+        body.is-fullscreen #game-header {
+            max-width: 100% !important;
+            margin-bottom: 0.35rem !important;
+            padding: 0.35rem 0.75rem !important;
+        }
+        body.is-fullscreen #game-main { max-width: 100% !important; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-particles-container" aria-hidden="true"></div>
+
+    <!-- Header del Gioco con Marchio, Logotipo e Tasto Home -->
+    <header id="game-header">
+        <div class="header-left">
+            <a href="../index.html" class="brand" aria-label="Torna alla Home di ParolòMiniGames">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="Mascotte ParolòMiniGames" class="brand-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="ParolòMiniGames" class="brand-logotipo">
+            </a>
+            <span class="game-pill">⚡ Auxiliary Duel</span>
+        </div>
+
+        <div class="controls-group">
+            <a href="../index.html" class="btn btn-home" title="Torna alla pagina principale">
+                <span>🏠</span><span>Home</span>
+            </a>
+            <button id="fullscreen-btn" type="button" class="btn btn-mint" title="Schermo intero">
+                <span id="fullscreen-icon">⛶</span><span id="fullscreen-label">Schermo Intero</span>
+            </button>
+
+            <div class="stat-box">
+                <span class="stat-label">Domanda:</span>
+                <span id="round-display" class="stat-value">1 / 15</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Punti:</span>
+                <span id="score-display" class="stat-value green">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Streak:</span>
+                <span id="streak-display" class="stat-value amber">0 🔥</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Vite:</span>
+                <span id="lives-display" class="stat-value">❤️❤️❤️</span>
+            </div>
+
+            <button id="restart-btn" type="button" class="btn btn-primary">Ricomincia</button>
+        </div>
+    </header>
+
+    <div id="feedback-popup" role="status" aria-live="polite">
+        <div id="feedback-popup-card">
+            <div id="feedback-popup-icon">⚡</div>
+            <div id="feedback-popup-title">Perfetto!</div>
+            <div id="feedback-popup-word">Does she like pizza?</div>
+            <div id="feedback-popup-sub">Present Simple con 'she': si usa sempre DOES!</div>
+        </div>
+    </div>
+
+    <main id="game-main">
+        <section class="blitz-arena" aria-label="Area sfida Ausiliari Inglesi">
+            <div class="timer-track" aria-hidden="true">
+                <div id="round-timer-bar" style="width: 100%;"></div>
+            </div>
+
+            <div id="stimulus-stage" class="stimulus-stage">
+                <div class="top-cue-row">
+                    <div id="stimulus-emoji" class="stimulus-emoji" aria-hidden="true">🍕</div>
+                    <button id="audio-cue-btn" type="button" class="audio-pill-btn" title="Ascolta la domanda">
+                        <span>🔊</span><span>Ascolta</span>
+                    </button>
+                </div>
+
+                <div class="sentence-card">
+                    <div id="displayed-sentence">
+                        <span class="blank-slot">___</span> she like pizza?
+                    </div>
+                </div>
+
+                <div id="clue-display" class="clue-badge">💡 Indizio: Yes, she does.</div>
+            </div>
+
+            <div class="aux-choices-grid" id="choices-grid">
+                <button type="button" class="btn-choice" data-aux="DO">
+                    <span>DO</span>
+                    <span class="btn-choice-sub">Present (I/You/We/They)</span>
+                </button>
+                <button type="button" class="btn-choice" data-aux="DOES">
+                    <span>DOES</span>
+                    <span class="btn-choice-sub">Present (He/She/It)</span>
+                </button>
+                <button type="button" class="btn-choice" data-aux="DID">
+                    <span>DID</span>
+                    <span class="btn-choice-sub">Past Simple</span>
+                </button>
+                <button type="button" class="btn-choice" data-aux="AM">
+                    <span>AM</span>
+                    <span class="btn-choice-sub">To Be (I)</span>
+                </button>
+                <button type="button" class="btn-choice" data-aux="IS">
+                    <span>IS</span>
+                    <span class="btn-choice-sub">To Be (He/She/It)</span>
+                </button>
+                <button type="button" class="btn-choice" data-aux="ARE">
+                    <span>ARE</span>
+                    <span class="btn-choice-sub">To Be (You/We/They)</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Schermata Iniziale -->
+    <div id="start-overlay">
+        <div class="start-card">
+            <div class="start-top-brand">
+                <img src="../marchio.svg" onerror="this.onerror=null;this.src='marchio.svg';" alt="" aria-hidden="true" class="start-marchio">
+                <img src="../logotipo.svg" onerror="this.onerror=null;this.src='logotipo.svg';" alt="ParolòMiniGames" class="start-logotipo">
+            </div>
+            <div class="start-badge">⚡ 40 GRAMMAR QUESTIONS</div>
+            <h1 class="start-title">Auxiliary Duel</h1>
+            <p class="start-desc">
+                Scegli l'ausiliare o la forma del verbo <em>to be</em> esatta (<strong>DO, DOES, DID, AM, IS, ARE</strong>) prima che scada il tempo!
+            </p>
+
+            <div class="example-trio-box">
+                <div class="example-col-tag">Esempio rapido</div>
+                <div class="example-col-val">
+                    <span style="color: var(--brand-orange-dark);">DOES</span> she like pizza? — <em>"Yes, she does."</em>
+                </div>
+            </div>
+
+            <div class="length-label">Scegli quante domande affrontare:</div>
+            <div class="length-grid" id="length-grid">
+                <button type="button" class="length-card" data-rounds="10">
+                    <div class="length-num">10 Domande</div>
+                    <div class="length-sub">Partita Rapida</div>
+                </button>
+                <button type="button" class="length-card selected" data-rounds="15">
+                    <div class="length-num">15 Domande</div>
+                    <div class="length-sub">Sfida Standard</div>
+                </button>
+                <button type="button" class="length-card" data-rounds="25">
+                    <div class="length-num">25 Domande</div>
+                    <div class="length-sub">Maratona</div>
+                </button>
+            </div>
+
+            <div class="rules-list">
+                <div>💡 <strong>Guarda soggetto e tempo:</strong> scegli tra <em>Do/Does/Did</em> per i verbi d'azione e <em>Am/Is/Are</em> per stato o azioni in <em>-ing</em>.</div>
+                <div>🗣️ <strong>Ascolta e impara:</strong> dopo ogni risposta il gioco legge la frase completa e mostra la regola grammaticale.</div>
+            </div>
+
+            <div class="start-actions-row">
+                <a href="../index.html" class="btn-back-home" title="Torna alla Home">🏠 Home</a>
+                <button id="start-game-btn" type="button" class="btn-start-game">Inizia con 15 Domande 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Fine Partita -->
+    <div id="gameover-modal">
+        <div id="gameover-card">
+            <div id="gameover-icon" class="gameover-icon">⚡</div>
+            <h2 id="gameover-title" class="gameover-title">Game Over!</h2>
+            <p id="gameover-desc" class="gameover-desc">Hai esaurito le vite. Riprova per padroneggiare tutti gli ausiliari!</p>
+            <div class="gameover-stats">
+                <div>
+                    <div class="stat-label">Punti</div>
+                    <div id="final-score" class="stat-value green" style="font-size: 1.2rem; margin-top: 2px;">0</div>
+                </div>
+                <div>
+                    <div class="stat-label">Corrette</div>
+                    <div id="final-correct" class="stat-value" style="font-size: 1.2rem; margin-top: 2px;">0 / 15</div>
+                </div>
+                <div>
+                    <div class="stat-label">Max Streak</div>
+                    <div id="final-streak" class="stat-value amber" style="font-size: 1.2rem; margin-top: 2px;">0 🔥</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="../index.html" class="btn btn-home" style="flex: 0.8; justify-content: center; padding: 0.85rem;">🏠 Home</a>
+                <button id="play-again-btn" type="button" class="btn-start-game" style="flex: 1.5;">Gioca Ancora 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const QUESTIONS = [
+                { tpl: '{b} she like pizza?', ans: 'DOES', word: 'Does', clue: 'Yes, she does.', icon: '🍕', rule: "Present Simple con soggetto singolare (she/he/it): nelle domande si usa sempre DOES." },
+                { tpl: '{b} you go to Rome yesterday?', ans: 'DID', word: 'Did', clue: 'Yes, I went there by train.', icon: '🏛️', rule: "Past Simple ('yesterday'): per tutte le persone si usa l'ausiliare DID + forma base." },
+                { tpl: '{b} they playing football right now?', ans: 'ARE', word: 'Are', clue: "No, they aren't.", icon: '⚽', rule: "Present Continuous ('right now' + verbo in -ing): con 'they' serve il verbo essere ARE." },
+                { tpl: '{b} you speak English?', ans: 'DO', word: 'Do', clue: 'Yes, a little.', icon: '🗣️', rule: "Present Simple con 'you': per azioni abituali o capacità si usa DO." },
+                { tpl: '{b} he hungry?', ans: 'IS', word: 'Is', clue: 'Yes, he wants a sandwich.', icon: '🥪', rule: "Attenzione! In inglese la fame si esprime con il verbo ESSERE ('to be hungry'): con 'he' si usa IS." },
+                { tpl: '{b} your brother work in London?', ans: 'DOES', word: 'Does', clue: 'No, he works in Milan.', icon: '💼', rule: "'Your brother' equivale a 'he' (terza persona singolare): al Present Simple serve DOES." },
+                { tpl: '{b} she call you last night?', ans: 'DID', word: 'Did', clue: 'No, she forgot.', icon: '📱', rule: "Azione conclusa nel passato ('last night'): si usa DID per qualsiasi soggetto." },
+                { tpl: '{b} I late for the meeting?', ans: 'AM', word: 'Am', clue: 'No, you are right on time.', icon: '⏰', rule: "Con l'aggettivo 'late' e soggetto 'I' si usa il verbo essere: AM I late?" },
+                { tpl: '{b} your parents live near here?', ans: 'DO', word: 'Do', clue: 'Yes, two blocks away.', icon: '🏡', rule: "'Your parents' è plurale (they): al Present Simple si usa DO." },
+                { tpl: '{b} it raining outside?', ans: 'IS', word: 'Is', clue: 'Yes, take an umbrella!', icon: '☔', rule: "Present Continuous (verbo in -ing) con soggetto 'it': serve il verbo essere IS." },
+                { tpl: '{b} you tired after the trip?', ans: 'ARE', word: 'Are', clue: 'Yes, exhausted!', icon: '😴', rule: "Con l'aggettivo 'tired' e soggetto 'you' si usa il verbo essere ARE." },
+                { tpl: '{b} Tom buy a new car last week?', ans: 'DID', word: 'Did', clue: 'Yes, a red one.', icon: '🚗', rule: "Passato ('last week'): anche con la terza persona (Tom), al passato si usa sempre DID." },
+                { tpl: '{b} this bus go to the station?', ans: 'DOES', word: 'Does', clue: 'Yes, every 15 minutes.', icon: '🚌', rule: "'This bus' è singolare (it) e il verbo principale è 'go': serve DOES." },
+                { tpl: '{b} we need more milk?', ans: 'DO', word: 'Do', clue: 'Yes, the fridge is empty.', icon: '🥛', rule: "Present Simple con soggetto 'we' e verbo 'need': si usa DO." },
+                { tpl: '{b} you watching TV at the moment?', ans: 'ARE', word: 'Are', clue: "No, I'm reading a book.", icon: '📺', rule: "Azione in corso ('at the moment' + -ing) con 'you': serve il verbo essere ARE." },
+                { tpl: '{b} your sister have a dog?', ans: 'DOES', word: 'Does', clue: 'Yes, a golden retriever.', icon: '🐶', rule: "Present Simple con 'your sister' (she) e verbo 'have': serve DOES." },
+                { tpl: '{b} they arrive on time yesterday?', ans: 'DID', word: 'Did', clue: 'No, the flight was delayed.', icon: '✈️', rule: "Domanda al passato ('yesterday'): si usa sempre DID + verbo base." },
+                { tpl: '{b} you from Italy?', ans: 'ARE', word: 'Are', clue: 'Yes, from Milan!', icon: '🇮🇹', rule: "Per indicare provenienza o nazionalità con 'you' si usa il verbo essere ARE." },
+                { tpl: '{b} it snow often in winter here?', ans: 'DOES', word: 'Does', clue: 'Yes, every December.', icon: '❄️', rule: "Frequenza abituale ('often') con soggetto 'it': si usa DOES." },
+                { tpl: '{b} she cooking dinner right now?', ans: 'IS', word: 'Is', clue: 'Yes, it smells delicious!', icon: '🍝', rule: "Azione in corso ('right now' + -ing) con 'she': serve IS." },
+                { tpl: '{b} you see that movie two days ago?', ans: 'DID', word: 'Did', clue: 'Yes, at the cinema.', icon: '🎬', rule: "Espressione di tempo passato ('two days ago'): si usa DID." },
+                { tpl: '{b} cats like water?', ans: 'DO', word: 'Do', clue: 'No, most cats hate it!', icon: '🐱', rule: "'Cats' è plurale (they): nelle domande generali al Present Simple si usa DO." },
+                { tpl: '{b} he 20 years old?', ans: 'IS', word: 'Is', clue: 'Yes, his birthday was yesterday.', icon: '🎂', rule: "Trappola classica! In inglese l'età si esprime con il verbo ESSERE (IS he...?), mai 'avere'." },
+                { tpl: '{b} you study French at school?', ans: 'DO', word: 'Do', clue: 'No, I study Spanish.', icon: '📚', rule: "Present Simple con 'you' e verbo 'study': si usa DO." },
+                { tpl: '{b} the train leave at 8 AM every day?', ans: 'DOES', word: 'Does', clue: 'Yes, from platform 3.', icon: '🚆', rule: "Orari fissi al Present Simple con 'the train' (it): si usa DOES." },
+                { tpl: '{b} you sleep well last night?', ans: 'DID', word: 'Did', clue: 'Yes, like a baby!', icon: '🛏️', rule: "Domanda riferita a 'last night' (passato): serve DID." },
+                { tpl: '{b} we ready to go?', ans: 'ARE', word: 'Are', clue: 'Yes, let’s leave!', icon: '🎒', rule: "'Ready' è un aggettivo: con 'we' serve il verbo essere ARE." },
+                { tpl: '{b} your phone work properly?', ans: 'DOES', word: 'Does', clue: 'No, the battery is dead.', icon: '🔋', rule: "'Your phone' è terza persona singolare (it): al Present Simple si usa DOES." },
+                { tpl: '{b} they listening to music?', ans: 'ARE', word: 'Are', clue: 'Yes, with headphones.', icon: '🎧', rule: "Verbo principale in -ing ('listening') con 'they': serve ARE." },
+                { tpl: '{b} anyone call while I was out?', ans: 'DID', word: 'Did', clue: 'Yes, your mom called.', icon: '☎️', rule: "Evento accaduto nel passato ('while I was out'): si usa DID." },
+                { tpl: '{b} you cold? Close the window!', ans: 'ARE', word: 'Are', clue: 'Yes, a little bit.', icon: '🥶', rule: "Avere freddo/caldo in inglese si traduce con il verbo ESSERE ('to be cold'): con 'you' si usa ARE." },
+                { tpl: '{b} Mark play the guitar?', ans: 'DOES', word: 'Does', clue: 'Yes, in a rock band.', icon: '🎸', rule: "'Mark' equivale a 'he': per abilità o abitudini al Present Simple si usa DOES." },
+                { tpl: '{b} you finish your homework yesterday?', ans: 'DID', word: 'Did', clue: 'Yes, before dinner.', icon: '📝', rule: "Passato ('yesterday'): si usa DID + forma base ('finish')." },
+                { tpl: '{b} I in the right classroom?', ans: 'AM', word: 'Am', clue: 'Yes, English 101 is here.', icon: '🏫', rule: "Stato in luogo con soggetto 'I': si usa il verbo essere AM." },
+                { tpl: '{b} elephants live in Africa?', ans: 'DO', word: 'Do', clue: 'Yes, and in Asia too.', icon: '🐘', rule: "'Elephants' è plurale (they): al Present Simple si usa DO." },
+                { tpl: '{b} he wearing a blue jacket today?', ans: 'IS', word: 'Is', clue: 'Yes, over there.', icon: '🧥', rule: "Descrizione temporanea con verbo in -ing ('wearing') e 'he': serve IS." },
+                { tpl: '{b} Sarah enjoy the party on Saturday?', ans: 'DID', word: 'Did', clue: 'Yes, she danced all night!', icon: '🎉', rule: "Evento passato ('on Saturday'): si usa DID per tutte le persone." },
+                { tpl: '{b} this key open the front door?', ans: 'DOES', word: 'Does', clue: 'No, try the silver one.', icon: '🔑', rule: "'This key' è singolare (it) con verbo 'open': si usa DOES." },
+                { tpl: '{b} you afraid of spiders?', ans: 'ARE', word: 'Are', clue: 'Yes, terrified!', icon: '🕷️', rule: "Avere paura si dice 'to be afraid' (verbo essere): con 'you' si usa ARE." },
+                { tpl: '{b} people in Japan drive on the left?', ans: 'DO', word: 'Do', clue: 'Yes, just like in the UK.', icon: '🚦', rule: "'People' in inglese è sempre plurale (they): al Present Simple si usa DO." }
+            ];
+
+            const ROUND_DURATION_MS = 14000;
+            const FEEDBACK_DELAY_MS = 2800;
+
+            // Riferimenti DOM
+            const roundDisplayEl = document.getElementById('round-display');
+            const scoreDisplayEl = document.getElementById('score-display');
+            const streakDisplayEl = document.getElementById('streak-display');
+            const livesDisplayEl = document.getElementById('lives-display');
+            const roundTimerBar = document.getElementById('round-timer-bar');
+            const stimulusStage = document.getElementById('stimulus-stage');
+            const stimulusEmojiEl = document.getElementById('stimulus-emoji');
+            const audioCueBtn = document.getElementById('audio-cue-btn');
+            const displayedSentenceEl = document.getElementById('displayed-sentence');
+            const clueDisplayEl = document.getElementById('clue-display');
+            const choicesGrid = document.getElementById('choices-grid');
+
+            const startOverlay = document.getElementById('start-overlay');
+            const lengthGrid = document.getElementById('length-grid');
+            const startGameBtn = document.getElementById('start-game-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const fullscreenIconEl = document.getElementById('fullscreen-icon');
+            const fullscreenLabelEl = document.getElementById('fullscreen-label');
+
+            const feedbackPopup = document.getElementById('feedback-popup');
+            const feedbackPopupCard = document.getElementById('feedback-popup-card');
+            const feedbackPopupIcon = document.getElementById('feedback-popup-icon');
+            const feedbackPopupTitle = document.getElementById('feedback-popup-title');
+            const feedbackPopupWord = document.getElementById('feedback-popup-word');
+            const feedbackPopupSub = document.getElementById('feedback-popup-sub');
+
+            const gameoverModal = document.getElementById('gameover-modal');
+            const gameoverCard = document.getElementById('gameover-card');
+            const gameoverIcon = document.getElementById('gameover-icon');
+            const gameoverTitle = document.getElementById('gameover-title');
+            const gameoverDesc = document.getElementById('gameover-desc');
+            const finalScoreEl = document.getElementById('final-score');
+            const finalCorrectEl = document.getElementById('final-correct');
+            const finalStreakEl = document.getElementById('final-streak');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const bgParticlesContainer = document.getElementById('bg-particles-container');
+
+            // Stato di gioco
+            let totalRounds = 15;
+            let roundDeck = [];
+            let currentRoundIndex = 0;
+            let currentQuestion = null;
+            let score = 0;
+            let lives = 3;
+            let correctCount = 0;
+            let streak = 0;
+            let maxStreak = 0;
+            let isRoundLocked = false;
+            let isFullscreenActive = false;
+
+            // Timer
+            let roundTimerInterval = null;
+            let roundStartTime = 0;
+            let timeRemainingRatio = 1;
+            let nextQuestionTimeout = null;
+
+            // Audio & Sintesi Vocale
+            let audioContext = null;
+            let currentUtterance = null;
+            let currentFallbackAudio = null;
+            let speechFallbackTimer = null;
+            let feedbackPopupTimer = null;
+            let speechRequestId = 0;
+
+            function showFeedbackPopup(icon, title, sentence, rule = '', isWrong = false, duration = 2500) {
+                clearTimeout(feedbackPopupTimer);
+                feedbackPopupIcon.textContent = icon;
+                feedbackPopupTitle.textContent = title;
+                feedbackPopupWord.textContent = sentence;
+                feedbackPopupSub.textContent = rule;
+                feedbackPopupSub.style.display = rule ? 'block' : 'none';
+
+                if (isWrong) feedbackPopupCard.classList.add('wrong-style');
+                else feedbackPopupCard.classList.remove('wrong-style');
+
+                feedbackPopup.classList.add('active');
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        feedbackPopupCard.classList.add('show');
+                    });
+                });
+
+                feedbackPopupTimer = setTimeout(() => {
+                    feedbackPopupCard.classList.remove('show');
+                    setTimeout(() => {
+                        feedbackPopup.classList.remove('active');
+                    }, 220);
+                }, duration);
+            }
+
+            function unlockAudioEngine() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx && !audioContext) audioContext = new AudioCtx();
+                    if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+                } catch (e) {}
+
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.getVoices();
+                        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                    }
+                } catch (e) {}
+            }
+
+            function playSoundEffect(type) {
+                unlockAudioEngine();
+                if (!audioContext) return;
+
+                const triggerOscillators = () => {
+                    try {
+                        const now = audioContext.currentTime;
+                        const compressor = audioContext.createDynamicsCompressor();
+                        compressor.threshold.setValueAtTime(-16, now);
+                        compressor.knee.setValueAtTime(12, now);
+                        compressor.ratio.setValueAtTime(8, now);
+                        compressor.attack.setValueAtTime(0.003, now);
+                        compressor.release.setValueAtTime(0.15, now);
+                        compressor.connect(audioContext.destination);
+
+                        if (type === 'wrong') {
+                            const freqs = [220, 165];
+                            freqs.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.15;
+                                const duration = 0.18;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'sawtooth';
+                                osc2.type = 'square';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 0.5, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.42, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        } else if (type === 'correct') {
+                            const notes = [523.25, 659.25, 783.99, 1046.50];
+                            notes.forEach((freq, idx) => {
+                                const startTime = now + idx * 0.07;
+                                const duration = idx === notes.length - 1 ? 0.35 : 0.2;
+                                const osc1 = audioContext.createOscillator();
+                                const osc2 = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+
+                                osc1.type = 'triangle';
+                                osc2.type = 'sine';
+                                osc1.frequency.setValueAtTime(freq, startTime);
+                                osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+                                gain.gain.setValueAtTime(0.001, startTime);
+                                gain.gain.exponentialRampToValueAtTime(0.5, startTime + 0.015);
+                                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                                osc1.connect(gain);
+                                osc2.connect(gain);
+                                gain.connect(compressor);
+
+                                osc1.start(startTime);
+                                osc2.start(startTime);
+                                osc1.stop(startTime + duration + 0.01);
+                                osc2.stop(startTime + duration + 0.01);
+                            });
+                        }
+                    } catch (e) {}
+                };
+
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume().then(triggerOscillators).catch(() => {});
+                } else {
+                    triggerOscillators();
+                }
+            }
+
+            function stopAllSpeech() {
+                speechRequestId++;
+                clearTimeout(speechFallbackTimer);
+                speechFallbackTimer = null;
+
+                try {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (e) {}
+                currentUtterance = null;
+
+                if (currentFallbackAudio) {
+                    try {
+                        currentFallbackAudio.onplay = null;
+                        currentFallbackAudio.onended = null;
+                        currentFallbackAudio.onerror = null;
+                        currentFallbackAudio.pause();
+                        currentFallbackAudio.src = '';
+                    } catch (e) {}
+                    currentFallbackAudio = null;
+                }
+            }
+
+            function getPreferredEnglishVoice() {
+                if (!('speechSynthesis' in window)) return null;
+                const voices = window.speechSynthesis.getVoices() || [];
+                return (
+                    voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))) ||
+                    voices.find(v => v.lang === 'en-GB' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Daniel'))) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-')) ||
+                    null
+                );
+            }
+
+            function playFallbackTTS(text, reqId = speechRequestId) {
+                if (reqId !== speechRequestId) return;
+                if (!navigator.onLine) return;
+                try {
+                    const encoded = encodeURIComponent(text);
+                    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encoded}`;
+                    const audio = new Audio(ttsUrl);
+                    currentFallbackAudio = audio;
+
+                    audio.onended = () => {
+                        if (currentFallbackAudio === audio) currentFallbackAudio = null;
+                    };
+
+                    const p = audio.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => {});
+                    }
+                } catch (err) {}
+            }
+
+            function speakPhrase(text, rate = 0.94) {
+                if (!text) return;
+                unlockAudioEngine();
+                stopAllSpeech();
+                const reqId = speechRequestId;
+
+                if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+                    try {
+                        let speechStarted = false;
+                        let fallbackTriggered = false;
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        currentUtterance = utterance;
+
+                        const englishVoice = getPreferredEnglishVoice();
+                        if (englishVoice) utterance.voice = englishVoice;
+                        utterance.lang = 'en-US';
+                        utterance.rate = rate;
+                        utterance.pitch = 1.04;
+                        utterance.volume = 1.0;
+
+                        utterance.onstart = () => {
+                            if (reqId !== speechRequestId || fallbackTriggered) {
+                                try { window.speechSynthesis.cancel(); } catch (e) {}
+                                return;
+                            }
+                            speechStarted = true;
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                        };
+
+                        utterance.onend = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId === speechRequestId) currentUtterance = null;
+                        };
+
+                        utterance.onerror = () => {
+                            clearTimeout(speechFallbackTimer);
+                            speechFallbackTimer = null;
+                            if (reqId !== speechRequestId) return;
+                            if (!speechStarted && !fallbackTriggered) {
+                                fallbackTriggered = true;
+                                playFallbackTTS(text, reqId);
+                            }
+                        };
+
+                        setTimeout(() => {
+                            if (reqId !== speechRequestId || fallbackTriggered) return;
+                            try {
+                                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                                window.speechSynthesis.speak(utterance);
+                            } catch (e) {
+                                if (!fallbackTriggered) {
+                                    fallbackTriggered = true;
+                                    playFallbackTTS(text, reqId);
+                                }
+                            }
+                        }, 30);
+
+                        speechFallbackTimer = setTimeout(() => {
+                            if (reqId !== speechRequestId || speechStarted || fallbackTriggered) return;
+                            fallbackTriggered = true;
+                            try { window.speechSynthesis.cancel(); } catch (e) {}
+                            currentUtterance = null;
+                            playFallbackTTS(text, reqId);
+                        }, 900);
+
+                        return;
+                    } catch (err) {}
+                }
+
+                playFallbackTTS(text, reqId);
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+
+            // Fullscreen
+            function applyFullscreenUI(active) {
+                isFullscreenActive = active;
+                if (active) {
+                    document.body.classList.add('is-fullscreen');
+                    fullscreenIconEl.textContent = '🡼';
+                    fullscreenLabelEl.textContent = 'Esci';
+                    fullscreenBtn.classList.remove('btn-mint');
+                    fullscreenBtn.classList.add('btn-amber');
+                } else {
+                    document.body.classList.remove('is-fullscreen');
+                    fullscreenIconEl.textContent = '⛶';
+                    fullscreenLabelEl.textContent = 'Schermo Intero';
+                    fullscreenBtn.classList.remove('btn-amber');
+                    fullscreenBtn.classList.add('btn-mint');
+                }
+            }
+
+            function getNativeFullscreenElement() {
+                return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+            }
+
+            async function toggleFullscreen() {
+                unlockAudioEngine();
+                const nativeFsEl = getNativeFullscreenElement();
+                if (isFullscreenActive || nativeFsEl) {
+                    if (nativeFsEl) {
+                        try {
+                            if (document.exitFullscreen) await document.exitFullscreen();
+                            else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                        } catch (e) {}
+                    }
+                    applyFullscreenUI(false);
+                    return;
+                }
+                const rootEl = document.documentElement;
+                const requestFs = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen || rootEl.mozRequestFullScreen || rootEl.msRequestFullscreen;
+                if (requestFs) {
+                    try {
+                        await requestFs.call(rootEl);
+                        applyFullscreenUI(true);
+                        return;
+                    } catch (err) {
+                        applyFullscreenUI(true);
+                        return;
+                    }
+                }
+                applyFullscreenUI(true);
+            }
+
+            ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evtName => {
+                document.addEventListener(evtName, () => {
+                    const nativeFsEl = getNativeFullscreenElement();
+                    if (!nativeFsEl && isFullscreenActive) applyFullscreenUI(false);
+                    else if (nativeFsEl && !isFullscreenActive) applyFullscreenUI(true);
+                });
+            });
+
+            // Utilità
+            function shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            function createBackgroundParticles() {
+                bgParticlesContainer.innerHTML = '';
+                const symbols = ['?', '⚡', '★', '🗣️'];
+                for (let i = 0; i < 18; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'bg-particle';
+                    el.textContent = symbols[i % symbols.length];
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.fontSize = `${Math.random() * 14 + 10}px`;
+                    el.style.animationDuration = `${Math.random() * 10 + 9}s`;
+                    el.style.animationDelay = `${Math.random() * 6}s`;
+                    bgParticlesContainer.appendChild(el);
+                }
+            }
+
+            function updateHUD() {
+                roundDisplayEl.textContent = `${Math.min(currentRoundIndex + 1, totalRounds)} / ${totalRounds}`;
+                scoreDisplayEl.textContent = score;
+                streakDisplayEl.textContent = `${streak} 🔥`;
+                livesDisplayEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+            }
+
+            function stopRoundTimer() {
+                clearInterval(roundTimerInterval);
+                roundTimerInterval = null;
+            }
+
+            function startRoundTimer() {
+                stopRoundTimer();
+                roundStartTime = Date.now();
+                timeRemainingRatio = 1;
+                roundTimerBar.style.width = '100%';
+                roundTimerBar.classList.remove('warning', 'danger');
+
+                roundTimerInterval = setInterval(() => {
+                    if (isRoundLocked) return;
+                    const elapsed = Date.now() - roundStartTime;
+                    timeRemainingRatio = Math.max(0, 1 - elapsed / ROUND_DURATION_MS);
+                    roundTimerBar.style.width = `${timeRemainingRatio * 100}%`;
+
+                    if (timeRemainingRatio < 0.3) {
+                        roundTimerBar.classList.remove('warning');
+                        roundTimerBar.classList.add('danger');
+                    } else if (timeRemainingRatio < 0.6) {
+                        roundTimerBar.classList.add('warning');
+                    }
+
+                    if (timeRemainingRatio <= 0) {
+                        handleRoundTimeout();
+                    }
+                }, 40);
+            }
+
+            function handleChoice(btn, chosenAux) {
+                if (isRoundLocked) return;
+                isRoundLocked = true;
+                stopRoundTimer();
+
+                const allBtns = choicesGrid.querySelectorAll('.btn-choice');
+                allBtns.forEach(b => b.disabled = true);
+
+                const fullSentence = currentQuestion.tpl.replace('{b}', currentQuestion.word);
+                displayedSentenceEl.innerHTML = currentQuestion.tpl.replace(
+                    '{b}',
+                    `<span class="blank-slot filled-correct">${currentQuestion.word}</span>`
+                );
+
+                if (chosenAux === currentQuestion.ans) {
+                    btn.classList.add('choice-correct');
+                    stimulusStage.classList.add('correct-flash');
+                    playSoundEffect('correct');
+
+                    const speedBonus = Math.round(timeRemainingRatio * 50);
+                    const streakBonus = streak * 10;
+                    const pointsEarned = 100 + speedBonus + streakBonus;
+
+                    score += pointsEarned;
+                    correctCount++;
+                    streak++;
+                    if (streak > maxStreak) maxStreak = streak;
+                    updateHUD();
+
+                    showFeedbackPopup(
+                        currentQuestion.icon,
+                        `Esatto! +${pointsEarned}`,
+                        fullSentence,
+                        currentQuestion.rule,
+                        false,
+                        FEEDBACK_DELAY_MS - 300
+                    );
+                } else {
+                    btn.classList.add('choice-wrong');
+                    allBtns.forEach(b => {
+                        if (b.dataset.aux === currentQuestion.ans) b.classList.add('choice-correct');
+                    });
+
+                    stimulusStage.classList.remove('wrong-flash');
+                    void stimulusStage.offsetWidth;
+                    stimulusStage.classList.add('wrong-flash');
+                    playSoundEffect('wrong');
+
+                    lives--;
+                    streak = 0;
+                    updateHUD();
+
+                    showFeedbackPopup(
+                        '❌',
+                        lives <= 0 ? 'Vite esaurite!' : 'Ops! Scelta errata',
+                        fullSentence,
+                        currentQuestion.rule,
+                        true,
+                        FEEDBACK_DELAY_MS - 200
+                    );
+                }
+
+                speakPhrase(fullSentence, 0.92);
+
+                clearTimeout(nextQuestionTimeout);
+                nextQuestionTimeout = setTimeout(() => {
+                    if (lives <= 0) {
+                        endGame();
+                    } else {
+                        currentRoundIndex++;
+                        loadNextQuestion();
+                    }
+                }, FEEDBACK_DELAY_MS);
+            }
+
+            function handleRoundTimeout() {
+                if (isRoundLocked) return;
+                isRoundLocked = true;
+                stopRoundTimer();
+
+                const allBtns = choicesGrid.querySelectorAll('.btn-choice');
+                allBtns.forEach(b => {
+                    b.disabled = true;
+                    if (b.dataset.aux === currentQuestion.ans) b.classList.add('choice-correct');
+                });
+
+                const fullSentence = currentQuestion.tpl.replace('{b}', currentQuestion.word);
+                displayedSentenceEl.innerHTML = currentQuestion.tpl.replace(
+                    '{b}',
+                    `<span class="blank-slot filled-correct">${currentQuestion.word}</span>`
+                );
+
+                lives--;
+                streak = 0;
+                updateHUD();
+
+                stimulusStage.classList.add('wrong-flash');
+                playSoundEffect('wrong');
+
+                showFeedbackPopup(
+                    '⏰',
+                    "Time's up!",
+                    fullSentence,
+                    currentQuestion.rule,
+                    true,
+                    FEEDBACK_DELAY_MS - 200
+                );
+
+                speakPhrase(fullSentence, 0.92);
+
+                clearTimeout(nextQuestionTimeout);
+                nextQuestionTimeout = setTimeout(() => {
+                    if (lives <= 0) {
+                        endGame();
+                    } else {
+                        currentRoundIndex++;
+                        loadNextQuestion();
+                    }
+                }, FEEDBACK_DELAY_MS);
+            }
+
+            function loadNextQuestion() {
+                if (lives <= 0 || currentRoundIndex >= totalRounds) {
+                    endGame();
+                    return;
+                }
+
+                isRoundLocked = false;
+                stimulusStage.classList.remove('correct-flash', 'wrong-flash');
+
+                choicesGrid.querySelectorAll('.btn-choice').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('choice-correct', 'choice-wrong');
+                });
+
+                currentQuestion = roundDeck[currentRoundIndex];
+                updateHUD();
+
+                stimulusEmojiEl.textContent = currentQuestion.icon;
+                displayedSentenceEl.innerHTML = currentQuestion.tpl.replace('{b}', '<span class="blank-slot">___</span>');
+                clueDisplayEl.textContent = `💡 Indizio: "${currentQuestion.clue}"`;
+
+                const spokenPrompt = currentQuestion.tpl.replace('{b}', '...');
+                speakPhrase(spokenPrompt, 0.94);
+                startRoundTimer();
+            }
+
+            function endGame() {
+                stopRoundTimer();
+                stopAllSpeech();
+                clearTimeout(nextQuestionTimeout);
+
+                finalScoreEl.textContent = score;
+                finalCorrectEl.textContent = `${correctCount} / ${totalRounds}`;
+                finalStreakEl.textContent = `${maxStreak} 🔥`;
+
+                if (lives <= 0) {
+                    gameoverIcon.textContent = '⚡';
+                    gameoverTitle.textContent = 'Game Over!';
+                    gameoverDesc.textContent = 'Hai esaurito le vite. Riprova per padroneggiare tutti gli ausiliari!';
+                } else {
+                    gameoverIcon.textContent = '🏆';
+                    gameoverTitle.textContent = 'Auxiliary Master!';
+                    gameoverDesc.textContent = `Hai completato la sfida di ${totalRounds} domande grammaticali!`;
+                    speakPhrase('Awesome job! You completed the Auxiliary Duel challenge!', 0.96);
+                }
+
+                gameoverModal.classList.add('active');
+                requestAnimationFrame(() => gameoverCard.classList.add('show'));
+            }
+
+            function hideGameoverModal() {
+                gameoverCard.classList.remove('show');
+                setTimeout(() => {
+                    gameoverModal.classList.remove('active');
+                }, 200);
+            }
+
+            function startNewGame() {
+                unlockAudioEngine();
+                stopAllSpeech();
+                stopRoundTimer();
+                clearTimeout(nextQuestionTimeout);
+                hideGameoverModal();
+                startOverlay.classList.add('hidden');
+
+                roundDeck = shuffleArray(QUESTIONS).slice(0, totalRounds);
+                currentRoundIndex = 0;
+                score = 0;
+                lives = 3;
+                correctCount = 0;
+                streak = 0;
+                maxStreak = 0;
+
+                updateHUD();
+                loadNextQuestion();
+            }
+
+            // Selezione numero di domande nella schermata iniziale
+            lengthGrid.querySelectorAll('.length-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    lengthGrid.querySelectorAll('.length-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    totalRounds = parseInt(card.dataset.rounds, 10);
+                    startGameBtn.textContent = `Inizia con ${totalRounds} Domande 🚀`;
+                });
+            });
+
+            // Click sui 6 pulsanti
+            choicesGrid.querySelectorAll('.btn-choice').forEach(btn => {
+                btn.addEventListener('click', () => handleChoice(btn, btn.dataset.aux));
+            });
+
+            // Event Listeners generali
+            startGameBtn.addEventListener('click', startNewGame);
+            restartBtn.addEventListener('click', startNewGame);
+            playAgainBtn.addEventListener('click', startNewGame);
+
+            audioCueBtn.addEventListener('click', () => {
+                if (!currentQuestion) return;
+                const textToSpeak = isRoundLocked
+                    ? currentQuestion.tpl.replace('{b}', currentQuestion.word)
+                    : currentQuestion.tpl.replace('{b}', '...');
+                speakPhrase(textToSpeak, 0.92);
+            });
+
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+            createBackgroundParticles();
+        });
+    </script>
+    <script data-goatcounter="https://strangeguygames.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
