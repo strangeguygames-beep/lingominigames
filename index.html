@@ -131,6 +131,15 @@
             pointer-events: none;
         }
 
+        /* Stile base decorazioni Hero */
+        .hero-deco {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            filter: drop-shadow(0 6px 12px rgba(15, 10, 45, 0.28));
+            user-select: none;
+        }
+
         .hero-inner {
             max-width: 66rem;
             margin: 0 auto;
@@ -152,9 +161,43 @@
             }
         }
 
+        /* Decorazioni ancorate a sinistra del blocco testo (.hero-inner) */
+        .deco-libro {
+            width: 5.8rem;
+            top: -0.9rem;
+            left: -7.6rem;
+            transform: rotate(-14deg);
+        }
+        .deco-stella-sx {
+            width: 3.6rem;
+            top: 4.5rem;
+            left: -11.4rem;
+            transform: rotate(-12deg);
+        }
+        .deco-matita {
+            width: 3.3rem;
+            top: 6.4rem;
+            left: -5.5rem;
+            transform: rotate(18deg);
+        }
+        .deco-play {
+            width: 5.0rem;
+            bottom: -1.1rem;
+            left: -9.8rem;
+            transform: rotate(-8deg);
+        }
+        .deco-nota3 {
+            width: 2.0rem;
+            bottom: -0.2rem;
+            left: -3.0rem;
+            transform: rotate(12deg);
+        }
+
         .hero-content {
             flex: 1;
             max-width: 42rem;
+            position: relative;
+            z-index: 3;
         }
 
         .hero-badge {
@@ -191,13 +234,14 @@
             line-height: 1.55;
         }
 
-        /* Mascotte nella Hero */
+        /* Mascotte nella Hero (e decorazioni ancorate attorno ad essa) */
         .hero-mascot-wrap {
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
+            z-index: 2;
         }
 
         .hero-mascot-glow {
@@ -213,7 +257,7 @@
             width: 9.5rem;
             height: auto;
             position: relative;
-            z-index: 1;
+            z-index: 2;
             filter: drop-shadow(0 12px 20px rgba(15, 10, 45, 0.45));
             transform: scaleX(-1);
             animation: mascotFloat 3.4s ease-in-out infinite;
@@ -228,6 +272,99 @@
         @keyframes mascotFloat {
             0%, 100% { transform: scaleX(-1) translateY(0) rotate(-2deg); }
             50% { transform: scaleX(-1) translateY(-10px) rotate(2deg); }
+        }
+
+        /* Decorazioni attorno alla mascotte */
+        .deco-aereo {
+            width: 5.8rem;
+            top: -2.8rem;
+            left: -6.2rem;
+            transform: rotate(-5deg);
+        }
+        .deco-bandiera {
+            width: 5.4rem;
+            top: 3.6rem;
+            left: -8.2rem;
+            transform: rotate(0deg);
+        }
+        .deco-stella-dx1 {
+            width: 1.8rem;
+            bottom: -1.2rem;
+            left: -2.0rem;
+            transform: rotate(-8deg);
+        }
+        .deco-stella-dx2 {
+            width: 1.5rem;
+            bottom: -0.2rem;
+            right: -1.2rem;
+            transform: rotate(12deg);
+        }
+        .deco-hello {
+            width: 5.4rem;
+            top: -1.5rem;
+            right: -5.2rem;
+            transform: rotate(6deg);
+        }
+        .deco-nota2 {
+            width: 2.2rem;
+            top: 3.6rem;
+            right: -3.8rem;
+            transform: rotate(10deg);
+        }
+        .deco-nota4 {
+            width: 2.2rem;
+            bottom: 0.4rem;
+            right: -3.4rem;
+            transform: rotate(-10deg);
+        }
+
+        /* Adattamento per laptop 1200px - 1400px */
+        @media (max-width: 1400px) {
+            .deco-libro {
+                width: 4.6rem;
+                top: -0.8rem;
+                left: -5.4rem;
+            }
+            .deco-matita {
+                width: 2.6rem;
+                top: 4.4rem;
+                left: -4.4rem;
+            }
+            .deco-stella-sx {
+                width: 2.4rem;
+                top: 7.4rem;
+                left: -5.8rem;
+            }
+            .deco-play {
+                width: 4.2rem;
+                bottom: -1.1rem;
+                left: -5.5rem;
+            }
+            .deco-nota3 {
+                display: none;
+            }
+            .deco-hello {
+                width: 4.6rem;
+                right: -4.5rem;
+                top: -1.4rem;
+            }
+            .deco-nota2 {
+                width: 1.9rem;
+                right: -3.2rem;
+                top: 3.5rem;
+            }
+            .deco-nota4 {
+                width: 1.9rem;
+                right: -3.0rem;
+                bottom: 0.5rem;
+            }
+        }
+
+        /* Su schermi piccoli nasconde le decorazioni per non coprire il testo */
+        @media (max-width: 1200px) {
+            .hero-deco {
+                display: none;
+            }
         }
 
         /* Contenitore Principale */
@@ -819,6 +956,13 @@
     <!-- Sezione Hero -->
     <section class="hero">
         <div class="hero-inner">
+            <!-- Decorazioni ancorate a sinistra del testo -->
+            <img src="grafica/Deco/libro.png" alt="" aria-hidden="true" class="hero-deco deco-libro">
+            <img src="grafica/Deco/stella2.png" alt="" aria-hidden="true" class="hero-deco deco-stella-sx">
+            <img src="grafica/Deco/matita.png" alt="" aria-hidden="true" class="hero-deco deco-matita">
+            <img src="grafica/Deco/play.png" alt="" aria-hidden="true" class="hero-deco deco-play">
+            <img src="grafica/Deco/nota3.png" alt="" aria-hidden="true" class="hero-deco deco-nota3">
+
             <div class="hero-content">
                 <div class="hero-badge">IMPARA L'INGLESE GIOCANDO • 100% GRATUITO</div>
                 <h1>Allena Vocabolario, Ascolto e <span>Grammatica Inglese</span></h1>
@@ -826,7 +970,17 @@
                     Scegli uno dei 10 mini-giochi interattivi con pronuncia audio integrata: 6 sfide tematiche su 9 categorie e 4 di grammatica su verbi, preposizioni, ausiliari e articoli.
                 </p>
             </div>
+
             <div class="hero-mascot-wrap" aria-hidden="true">
+                <!-- Decorazioni ancorate attorno alla mascotte -->
+                <img src="grafica/Deco/aereo.png" alt="" class="hero-deco deco-aereo">
+                <img src="grafica/Deco/bandiera.png" alt="" class="hero-deco deco-bandiera">
+                <img src="grafica/Deco/stella1.png" alt="" class="hero-deco deco-stella-dx1">
+                <img src="grafica/Deco/stella3.png" alt="" class="hero-deco deco-stella-dx2">
+                <img src="grafica/Deco/hello.png" alt="" class="hero-deco deco-hello">
+                <img src="grafica/Deco/nota2.png" alt="" class="hero-deco deco-nota2">
+                <img src="grafica/Deco/nota4.png" alt="" class="hero-deco deco-nota4">
+
                 <div class="hero-mascot-glow"></div>
                 <img src="marchio.svg" alt="" class="hero-mascot">
             </div>
